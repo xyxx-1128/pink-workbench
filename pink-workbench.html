@@ -1063,12 +1063,17 @@
     /* ===== Mobile Navigation (Bottom Bar) ===== */
     .mobile-nav {
       display: none;
-      position: fixed; bottom: 0; left: 0; right: 0;
+      position: fixed !important;
+      bottom: 0 !important; left: 0 !important; right: 0 !important;
       background: var(--bg2);
       border-top: 1px solid var(--rule);
-      z-index: 600;
+      z-index: 9999;
       padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0.35rem));
       box-shadow: 0 -2px 16px rgba(230,121,140,0.1);
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
     .mobile-nav-inner {
       display: flex; justify-content: space-around; align-items: center;
@@ -1098,6 +1103,8 @@
       box-shadow: 0 4px 16px rgba(230,121,140,0.4);
       z-index: 599;
       transition: transform 0.2s;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
     }
     .mobile-fab:active { transform: scale(0.9); }
 
@@ -3641,11 +3648,25 @@
     var voiceRecognition = null;
     var voiceTargetId = null;
     var voiceBtn = null;
+    var voiceSilenceTimer = null;
+    function stopVoiceInput() {
+      if (voiceRecognition) {
+        try { voiceRecognition.stop(); } catch(e){}
+      }
+    }
+    function resetVoiceSilenceTimer() {
+      if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+      voiceSilenceTimer = setTimeout(function() {
+        if (voiceRecognition) {
+          stopVoiceInput();
+        }
+      }, 1500);
+    }
     function toggleVoiceInput(targetId, btn) {
       var statusEl = document.getElementById('voiceStatus_' + targetId);
       // 如果正在录音，停止
       if (voiceRecognition && voiceTargetId === targetId) {
-        voiceRecognition.stop();
+        stopVoiceInput();
         return;
       }
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3654,7 +3675,7 @@
         return;
       }
       // 停止之前的录音
-      if (voiceRecognition) { try { voiceRecognition.stop(); } catch(e){} }
+      if (voiceRecognition) { stopVoiceInput(); }
       voiceRecognition = new SR();
       voiceRecognition.lang = 'zh-CN';
       voiceRecognition.continuous = true;
@@ -3675,16 +3696,19 @@
         var baseText = ta.getAttribute('data-base') || '';
         ta.value = baseText + finalText + interim;
         if (statusEl) statusEl.textContent = '正在聆听...';
+        resetVoiceSilenceTimer();
       };
       voiceRecognition.onstart = function() {
         btn.classList.add('recording');
         var ta = document.getElementById(targetId);
         ta.setAttribute('data-base', ta.value);
         if (statusEl) statusEl.textContent = '正在聆听...';
+        resetVoiceSilenceTimer();
       };
       voiceRecognition.onend = function() {
         btn.classList.remove('recording');
         if (statusEl) statusEl.textContent = '';
+        if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
         voiceRecognition = null;
         voiceTargetId = null;
         voiceBtn = null;
@@ -3692,6 +3716,7 @@
       voiceRecognition.onerror = function(event) {
         btn.classList.remove('recording');
         if (statusEl) statusEl.textContent = '';
+        if (voiceSilenceTimer) { clearTimeout(voiceSilenceTimer); voiceSilenceTimer = null; }
         if (event.error === 'not-allowed') {
           showToast('请允许麦克风权限');
         } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
@@ -3838,7 +3863,7 @@
       renderStats();
       renderWorkTasks();
       renderOtherTasks();
-      renderMemos();
+      renderMemos(currentDate);
       renderProgressRing();
       renderPeriod();
       renderSideWord();
@@ -3972,6 +3997,17 @@
 
     function closeDictModal() {
       document.getElementById('dictModal').style.display = 'none';
+    }
+    function clearDictInput() {
+      var inp = document.getElementById('dictInput');
+      inp.value = '';
+      inp.focus();
+      toggleDictClearBtn();
+    }
+    function toggleDictClearBtn() {
+      var inp = document.getElementById('dictInput');
+      var btn = document.getElementById('dictClearBtn');
+      if (btn) btn.style.display = inp.value ? 'block' : 'none';
     }
 
     function setFlashSubTab(sub) {
@@ -4206,22 +4242,44 @@
     function dictSearch() {
       var word = document.getElementById('dictInput').value.trim();
       if (!word) return;
-      word = word.toLowerCase();
+      var isChinese = /[\u4e00-\u9fa5]/.test(word);
       var resultEl = document.getElementById('dictResult');
       resultEl.innerHTML = '<div class="dict-loading">🔍 查询中...</div>';
 
-      function showResult(phonetic, meanings) {
+      if (isChinese) {
+        // 中译英：先获取英文翻译，再查英文单词详情
+        fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=zh-CN|en')
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data && data.responseData && data.responseData.translatedText) {
+              var enWord = data.responseData.translatedText.trim().toLowerCase();
+              // 用英文单词继续查询（获取音标、更多释义等）
+              dictSearchEnWord(enWord, word, resultEl);
+            } else {
+              resultEl.innerHTML = '<div class="empty"><p>翻译失败，请重试</p></div>';
+            }
+          })
+          .catch(function() {
+            resultEl.innerHTML = '<div class="empty"><p>翻译失败，请检查网络</p></div>';
+          });
+        return;
+      }
+
+      word = word.toLowerCase();
+
+      function showResult(phonetic, meanings, displayWord) {
+        var w = displayWord || word;
         var meaningsHtml = '';
         meanings.forEach(function(m) {
           meaningsHtml += '<div class="dict-meaning-item"><span class="dict-pos">' + (m.pos || '') + '</span><div class="dict-def">' + m.defs.join('<br>') + '</div></div>';
         });
-        dictCurrentWord = { word: word, phonetic: phonetic, audio: '', meanings: meanings };
-        var isFav = dictFavs.some(function(f) { return f.word === word; });
+        dictCurrentWord = { word: w, phonetic: phonetic, audio: '', meanings: meanings };
+        var isFav = dictFavs.some(function(f) { return f.word === w; });
         var html = '<div class="dict-card">'
           + '<div class="dict-word-row">'
-          + '<span class="dict-word">' + word + '</span>'
+          + '<span class="dict-word">' + w + '</span>'
           + (phonetic ? '<span class="dict-phonetic">' + phonetic + '</span>' : '')
-          + '<button class="dict-play-btn" onclick="dictPlayYoudao(\'' + word.replace(/'/g, "\\'") + '\')">🔊</button>'
+          + '<button class="dict-play-btn" onclick="dictPlayYoudao(\'' + w.replace(/'/g, "\\'") + '\')">🔊</button>'
           + '<button class="dict-fav-btn' + (isFav ? ' faved' : '') + '" onclick="dictFav()">' + (isFav ? '✓ 已收藏' : '♡ 收藏') + '</button>'
           + '</div>'
           + '<div class="dict-meanings">' + meaningsHtml + '</div>'
@@ -4462,6 +4520,90 @@
       setTimeout(function() {
         if (!rendered) showError();
       }, 6000);
+    }
+
+    // 中译英：用翻译后的英文单词查询详情
+    function dictSearchEnWord(enWord, cnWord, resultEl) {
+      var word = enWord.toLowerCase();
+      var rendered = false;
+      var phonetic = '';
+      var meanings = [{ pos: '中文', defs: [cnWord] }];
+
+      function showEnResult(ph, ms) {
+        if (rendered) return;
+        rendered = true;
+        var allMeanings = ms.length > 0 ? ms : [{ pos: '翻译', defs: [cnWord] }];
+        var meaningsHtml = '';
+        allMeanings.forEach(function(m) {
+          meaningsHtml += '<div class="dict-meaning-item"><span class="dict-pos">' + (m.pos || '') + '</span><div class="dict-def">' + m.defs.join('<br>') + '</div></div>';
+        });
+        dictCurrentWord = { word: word, phonetic: ph, audio: '', meanings: allMeanings };
+        var isFav = dictFavs.some(function(f) { return f.word === word; });
+        var html = '<div class="dict-card">'
+          + '<div class="dict-word-row">'
+          + '<span class="dict-word">' + word + '</span>'
+          + (ph ? '<span class="dict-phonetic">' + ph + '</span>' : '')
+          + '<button class="dict-play-btn" onclick="dictPlayYoudao(\'' + word.replace(/'/g, "\\'") + '\')">🔊</button>'
+          + '<button class="dict-fav-btn' + (isFav ? ' faved' : '') + '" onclick="dictFav()">' + (isFav ? '✓ 已收藏' : '♡ 收藏') + '</button>'
+          + '</div>'
+          + '<div class="dict-meanings">' + meaningsHtml + '</div>'
+          + '</div>';
+        resultEl.innerHTML = html;
+        dictPlayYoudao(word);
+        // 保存到历史记录
+        var hi = dictHistory.indexOf(cnWord);
+        if (hi >= 0) dictHistory.splice(hi, 1);
+        dictHistory.unshift(cnWord);
+        if (dictHistory.length > 20) dictHistory = dictHistory.slice(0, 20);
+        save('dict_history', dictHistory);
+        renderDictHistory();
+      }
+
+      // 先查本地词库
+      for (var i = 0; i < CET4_WORDS.length; i++) {
+        if (CET4_WORDS[i].word === word) {
+          var entry = CET4_WORDS[i];
+          var posMatch = entry.meaning.match(/^(n|v|vt|vi|adj|adv|prep|conj|pron|int|num|aux|art)\.\s*/);
+          var pos = posMatch ? posMatch[1] + '.' : '';
+          var def = posMatch ? entry.meaning.substring(posMatch[0].length) : entry.meaning;
+          var localMs = [{ pos: pos, defs: def.split('；') }];
+          showEnResult(entry.phonetic, localMs);
+          return;
+        }
+      }
+
+      // 调用有道 API 获取音标和释义
+      fetch('https://dict.youdao.com/fsearch?q=' + encodeURIComponent(word))
+        .then(function(r) { return r.text(); })
+        .then(function(text) {
+          var phMatch = text.match(/<phonetic-symbol><!\[CDATA\[([^\]]*)\]\]><\/phonetic-symbol>/);
+          if (phMatch && phMatch[1]) {
+            phonetic = '/' + phMatch[1].trim() + '/';
+          }
+          var transMatches = text.match(/<content><!\[CDATA\[([^\]]*)\]\]><\/content>/g);
+          if (transMatches) {
+            var ms = [{ pos: '中文', defs: [cnWord] }];
+            transMatches.forEach(function(m) {
+              var content = m.replace(/<content><!\[CDATA\[/, '').replace(/\]\]><\/content>/, '');
+              var pm = content.match(/^(n|v|vt|vi|adj|adv|prep|conj|pron|int|num|aux|art|【名】)\.?\s*/);
+              var pos = pm ? pm[0].trim() : '';
+              var def = pm ? content.substring(pm[0].length) : content;
+              var defs = def.split(/[；;]/).map(function(s) { return s.trim(); }).filter(function(s) { return s; });
+              if (defs.length) ms.push({ pos: pos, defs: defs });
+            });
+            showEnResult(phonetic, ms);
+          } else {
+            showEnResult(phonetic, meanings);
+          }
+        })
+        .catch(function() {
+          showEnResult('', meanings);
+        });
+
+      // 5秒超时
+      setTimeout(function() {
+        if (!rendered) showEnResult('', meanings);
+      }, 5000);
     }
 
     function dictPlay(url) {
@@ -5612,7 +5754,7 @@
         save('memos', memos);
         save('tasks', tasks);
         closeModal();
-        if (currentView === 'home') { renderMemos(); renderOtherTasks(); }
+        if (currentView === 'home') { renderMemos(currentDate); renderOtherTasks(); }
         showToast('备忘录已保存');
         return;
       }
@@ -5746,8 +5888,11 @@
     function renderMemoView() {
       renderMemos();
     }
-    function renderMemos() {
+    function renderMemos(filterDate) {
       var memos = getMemos();
+      if (filterDate) {
+        memos = memos.filter(function(m) { return m.date === filterDate; });
+      }
       var filtered = memoFilter === 'all' ? memos : memos.filter(function(m){ return m.status === memoFilter; });
       var c = document.getElementById('memoFullList');
       if (!c) return;
@@ -5776,7 +5921,7 @@
       memoFilter = f;
       document.querySelectorAll('#memoPillAll, #memoPillTodo, #memoPillDone').forEach(function(p) { p.classList.remove('active'); });
       document.getElementById('memoPill' + (f==='all'?'All':f==='todo'?'Todo':'Done')).classList.add('active');
-      renderMemos();
+      if (currentView === 'home') renderMemos(currentDate); else renderMemos();
     }
     function openMemoModal(id) {
       document.getElementById('memoModal').classList.add('show');
@@ -5804,11 +5949,11 @@
         var idx = memos.findIndex(function(x){ return x.id === parseInt(id); });
         if (idx !== -1) memos[idx].text = text;
       } else {
-        memos.push({ id: nextId(memos), text: text, status: 'todo' });
+        memos.push({ id: nextId(memos), text: text, status: 'todo', date: currentDate });
       }
       save('memos', memos);
       closeMemoModal();
-      if (currentView === 'home') renderMemos();
+      if (currentView === 'home') renderMemos(currentDate);
       showToast('备忘录已保存');
     }
     function toggleMemo(id) {
@@ -5817,7 +5962,7 @@
       if (m) {
         m.status = m.status === 'done' ? 'todo' : 'done';
         save('memos', memos);
-        if (currentView === 'home') renderMemos();
+        if (currentView === 'home') renderMemos(currentDate);
         showToast(m.status === 'done' ? '已完成 ✓' : '已恢复');
       }
     }
@@ -5825,7 +5970,7 @@
       try {
         var memos = getMemos().filter(function(x){ return x.id !== id; });
         save('memos', memos);
-        renderMemos();
+        if (currentView === 'home') renderMemos(currentDate); else renderMemos();
         showToast('已删除');
       } catch(e) {
         console.error('删除备忘录失败:', e);
@@ -6065,7 +6210,10 @@
   <div id="dictModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:9999;justify-content:center;align-items:flex-start;padding-top:8vh">
     <div style="background:#fff;border-radius:16px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.15)">
       <div style="display:flex;align-items:center;gap:0.5rem;padding:0.8rem;border-bottom:1px solid #f0e0e0">
-        <input type="text" id="dictInput" placeholder="输入单词查询..." onkeydown="if(event.key==='Enter')dictSearch()" style="flex:1;border:1px solid #f0d0d0;border-radius:8px;padding:0.5rem 0.8rem;font-size:0.9rem;outline:none" autofocus>
+        <div style="flex:1;position:relative;display:flex;align-items:center">
+          <input type="text" id="dictInput" placeholder="输入单词查询..." onkeydown="if(event.key==='Enter')dictSearch()" oninput="toggleDictClearBtn()" style="flex:1;border:1px solid #f0d0d0;border-radius:8px;padding:0.5rem 2rem 0.5rem 0.8rem;font-size:0.9rem;outline:none;width:100%" autofocus>
+          <button id="dictClearBtn" onclick="clearDictInput()" style="position:absolute;right:0.5rem;top:50%;transform:translateY(-50%);background:none;border:none;color:#999;cursor:pointer;font-size:1rem;padding:0.2rem 0.4rem;display:none;border-radius:50%">✕</button>
+        </div>
         <button onclick="dictSearch()" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0.5rem 0.8rem;cursor:pointer;font-size:0.85rem">🔍 查询</button>
         <button onclick="closeDictModal()" style="background:#f5f5f5;border:none;border-radius:8px;padding:0.5rem 0.6rem;cursor:pointer;font-size:1rem">✕</button>
       </div>
