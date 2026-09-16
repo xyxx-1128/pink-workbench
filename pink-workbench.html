@@ -947,7 +947,7 @@
     .empty p { font-size: 0.88rem; }
 
     /* === Modal === */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(74,31,46,0.35); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(74,31,46,0.35); backdrop-filter: blur(4px); z-index: 10000; align-items: center; justify-content: center; }
     .modal-overlay.show { display: flex; }
     .modal { background: var(--bg2); border-radius: 22px; padding: 1.75rem; width: 92%; max-width: 460px; box-shadow: var(--shadow-lg); animation: modalIn 0.3s ease; }
     @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
@@ -1247,10 +1247,10 @@
       
       /* 模态框 */
       .modal-overlay { padding: 0; }
-      .modal { 
+      .modal {
         width: 100%; max-width: 100%;
         border-radius: 16px 16px 0 0;
-        padding: 1.25rem 1rem;
+        padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0.5rem));
         position: fixed; bottom: 0; left: 0; right: 0;
         max-height: 90vh; overflow-y: auto;
         animation: slideUp 0.3s ease;
@@ -5681,9 +5681,13 @@
       var timeRow = document.getElementById('fTimeRow');
       var statusRow = document.getElementById('fStatusRow');
       var repeatGroup = document.getElementById('repeatGroup');
+      var dateGroup = document.getElementById('fDateGroup');
+      var crossDayPreview = document.getElementById('crossDayPreview');
       if (isMemo) {
         if (timeRow) timeRow.style.display = 'none';
         if (repeatGroup) repeatGroup.style.display = 'none';
+        if (dateGroup) dateGroup.style.display = 'none';
+        if (crossDayPreview) crossDayPreview.style.display = 'none';
         if (statusRow) {
           var repeatFg = statusRow.children[1];
           var priorityFg = statusRow.children[2];
@@ -5692,6 +5696,8 @@
         }
       } else {
         if (timeRow) timeRow.style.display = '';
+        if (dateGroup) dateGroup.style.display = '';
+        if (crossDayPreview) crossDayPreview.style.display = '';
         if (statusRow) {
           for (var i = 0; i < statusRow.children.length; i++) statusRow.children[i].style.display = '';
         }
