@@ -4572,13 +4572,79 @@
         }
       }
 
-      // 调用有道 API 获取音标和释义
-      fetch('https://dict.youdao.com/fsearch?q=' + encodeURIComponent(word))
+      function fetchWithTimeout(url, ms) {
+        return Promise.race([
+          fetch(url),
+          new Promise(function(_, reject) { setTimeout(function() { reject(new Error('timeout')); }, ms); })
+        ]);
+      }
+
+      function patchPhonetic() {
+        if (!phonetic) return;
+        if (dictCurrentWord) dictCurrentWord.phonetic = phonetic;
+        var phEl = resultEl.querySelector('.dict-phonetic');
+        if (!phEl) {
+          var wordRow = resultEl.querySelector('.dict-word-row');
+          if (wordRow) {
+            var span = document.createElement('span');
+            span.className = 'dict-phonetic';
+            span.textContent = phonetic;
+            wordRow.insertBefore(span, wordRow.children[1]);
+          }
+        }
+      }
+
+      // 方案A: 有道suggest API via JSONP (获取释义, 无CORS问题)
+      var jsonpCb = 'youdaoCb2_' + Date.now();
+      window[jsonpCb] = function(data) {
+        if (data && data.data && data.data.entries && data.data.entries.length > 0) {
+          var explain = data.data.entries[0].explain || '';
+          if (explain) {
+            var parts = explain.split(/;\s*/);
+            var ms = [{ pos: '中文', defs: [cnWord] }];
+            var currentPos = '';
+            parts.forEach(function(p) {
+              p = p.trim();
+              if (!p) return;
+              var pm = p.match(/^(n|v|vt|vi|adj|adv|prep|conj|pron|int|num|aux|art|【名】)\.?\s*/);
+              if (pm) {
+                currentPos = pm[0].trim();
+                p = p.substring(pm[0].length);
+              }
+              if (p) {
+                p.split('；').forEach(function(sub) {
+                  sub = sub.trim();
+                  if (sub) {
+                    var existPos = ms.find(function(m) { return m.pos === currentPos; });
+                    if (existPos) existPos.defs.push(sub);
+                    else ms.push({ pos: currentPos, defs: [sub] });
+                  }
+                });
+              }
+            });
+            if (!rendered && ms.length > 1) {
+              showEnResult(phonetic, ms);
+            }
+          }
+        }
+        delete window[jsonpCb];
+        var oldScript = document.getElementById(jsonpCb);
+        if (oldScript) oldScript.remove();
+      };
+      var script = document.createElement('script');
+      script.id = jsonpCb;
+      script.src = 'https://dict.youdao.com/suggest?num=1&doctype=json&callback=' + jsonpCb + '&q=' + encodeURIComponent(word);
+      script.onerror = function() { delete window[jsonpCb]; if (script.parentNode) script.remove(); };
+      document.body.appendChild(script);
+
+      // 方案B: 有道fsearch API (获取音标+释义)
+      fetchWithTimeout('https://dict.youdao.com/fsearch?q=' + encodeURIComponent(word), 5000)
         .then(function(r) { return r.text(); })
         .then(function(text) {
           var phMatch = text.match(/<phonetic-symbol><!\[CDATA\[([^\]]*)\]\]><\/phonetic-symbol>/);
           if (phMatch && phMatch[1]) {
             phonetic = '/' + phMatch[1].trim() + '/';
+            patchPhonetic();
           }
           var transMatches = text.match(/<content><!\[CDATA\[([^\]]*)\]\]><\/content>/g);
           if (transMatches) {
@@ -4591,14 +4657,51 @@
               var defs = def.split(/[；;]/).map(function(s) { return s.trim(); }).filter(function(s) { return s; });
               if (defs.length) ms.push({ pos: pos, defs: defs });
             });
-            showEnResult(phonetic, ms);
-          } else {
-            showEnResult(phonetic, meanings);
+            if (!rendered) showEnResult(phonetic, ms);
           }
-        })
-        .catch(function() {
-          showEnResult('', meanings);
-        });
+        }).catch(function() {});
+
+      // 方案C: Datamuse API (备用获取音标)
+      if (!phonetic) {
+        function arpaToIpa2(arpa) {
+          var map = {
+            'AA': 'ɑː', 'AE': 'æ', 'AH': 'ə', 'AO': 'ɔː', 'AW': 'aʊ', 'AY': 'aɪ',
+            'B': 'b', 'CH': 'tʃ', 'D': 'd', 'DH': 'ð', 'EH': 'e', 'ER': 'ər',
+            'EY': 'eɪ', 'F': 'f', 'G': 'g', 'HH': 'h', 'IH': 'ɪ', 'IY': 'iː',
+            'JH': 'dʒ', 'K': 'k', 'L': 'l', 'M': 'm', 'N': 'n', 'NG': 'ŋ',
+            'OW': 'oʊ', 'OY': 'ɔɪ', 'P': 'p', 'R': 'r', 'S': 's', 'SH': 'ʃ',
+            'T': 't', 'TH': 'θ', 'UH': 'ʊ', 'UW': 'uː', 'V': 'v', 'W': 'w',
+            'Y': 'j', 'Z': 'z', 'ZH': 'ʒ'
+          };
+          var parts = arpa.trim().split(/\s+/);
+          var ipa = '';
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            var stress = '';
+            if (/\d$/.test(p)) {
+              var s = p.charAt(p.length - 1);
+              p = p.substring(0, p.length - 1);
+              if (s === '1') stress = 'ˈ';
+              else if (s === '2') stress = 'ˌ';
+            }
+            ipa += stress + (map[p] || p);
+          }
+          return '/' + ipa + '/';
+        }
+        fetchWithTimeout('https://api.datamuse.com/words?sp=' + encodeURIComponent(word) + '&md=r&max=1', 4000)
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (Array.isArray(data) && data.length > 0 && data[0] && data[0].tags) {
+              for (var t = 0; t < data[0].tags.length; t++) {
+                if (data[0].tags[t].indexOf('pron:') === 0) {
+                  phonetic = arpaToIpa2(data[0].tags[t].substring(5));
+                  patchPhonetic();
+                  break;
+                }
+              }
+            }
+          }).catch(function() {});
+      }
 
       // 5秒超时
       setTimeout(function() {
