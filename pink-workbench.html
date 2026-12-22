@@ -1200,6 +1200,7 @@
       .sidebar .side-word-card { grid-column: 1 / -1; order: -1; }
       .sidebar .wellness-card { grid-column: 1 / -1; order: 0; }
       .sidebar .period-card { grid-column: 1 / -1; order: 1; }
+      .sidebar .tcm-sidebar-card { grid-column: 1 / -1; order: 2; }
       
       /* 隐藏今日进度卡片（统计栏已展示进度） */
       .sidebar .side-card:first-child { display: none; }
@@ -1333,6 +1334,391 @@
     @media (max-width: 900px) and (orientation: landscape) {
       .modal { max-height: 85vh; }
     }
+
+    /* ===== 调理日历 TCM Calendar ===== */
+    .tcm-view-header {
+      text-align: center;
+      padding: 1.5rem 1rem 1rem;
+      background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+    }
+    .tcm-view-header h2 {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .tcm-view-header p {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin: 0;
+    }
+
+    /* 阶段概览卡片 */
+    .tcm-phase-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--rule);
+      margin-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tcm-phase-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), #f472b6);
+    }
+    .tcm-phase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .tcm-phase-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .tcm-phase-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      background: var(--accent-soft);
+    }
+    .tcm-phase-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tcm-phase-days {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .tcm-cycle-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.35rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tcm-phase-desc {
+      font-size: 0.85rem;
+      color: #6b7280;
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+      padding: 0.7rem;
+      background: #fef7f9;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* 每日清单 */
+    .tcm-checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .tcm-check-item {
+      background: #fef7f9;
+      border-radius: 12px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      border: 1px solid #fce7f3;
+    }
+    .tcm-check-icon {
+      font-size: 1.3rem;
+    }
+    .tcm-check-label {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+    .tcm-check-content {
+      font-size: 0.82rem;
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* 详细建议区域 */
+    .tcm-detail-section {
+      background: white;
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--rule);
+      margin-bottom: 1rem;
+    }
+    .tcm-detail-section h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text);
+    }
+    .tcm-detail-section h3 .tcm-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tcm-detail-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tcm-detail-list li {
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+      color: #4b5563;
+      line-height: 1.5;
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px dashed #f3f4f6;
+    }
+    .tcm-detail-list li:last-child { border-bottom: none; }
+    .tcm-detail-list li::before {
+      content: '✦';
+      color: var(--accent);
+      font-size: 0.7rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* 穴位卡片 */
+    .tcm-acupoints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tcm-acupoint {
+      background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+      padding: 0.5rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .tcm-acupoint::before {
+      content: '📍';
+      font-size: 0.75rem;
+    }
+
+    /* 饮食宜忌 */
+    .tcm-diet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .tcm-diet-col h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .tcm-diet-good h4 { color: #10b981; }
+    .tcm-diet-bad h4 { color: #ef4444; }
+    .tcm-diet-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tcm-diet-list li {
+      font-size: 0.78rem;
+      color: #6b7280;
+      padding: 0.25rem 0;
+      padding-left: 1rem;
+      position: relative;
+    }
+    .tcm-diet-good .tcm-diet-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: #10b981;
+      font-weight: 700;
+    }
+    .tcm-diet-bad .tcm-diet-list li::before {
+      content: '✗';
+      position: absolute;
+      left: 0;
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    /* 节气提示 */
+    .tcm-solar-card {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tcm-solar-card::after {
+      content: '🍂';
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+      font-size: 4rem;
+      opacity: 0.15;
+    }
+    .tcm-solar-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tcm-solar-card p {
+      font-size: 0.82rem;
+      color: #78350f;
+      line-height: 1.6;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 四阶段总览 */
+    .tcm-phases-overview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tcm-phase-mini {
+      text-align: center;
+      padding: 0.7rem 0.3rem;
+      border-radius: 12px;
+      background: white;
+      border: 2px solid var(--rule);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tcm-phase-mini.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .tcm-phase-mini-icon {
+      font-size: 1.3rem;
+      margin-bottom: 0.25rem;
+    }
+    .tcm-phase-mini-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tcm-phase-mini-range {
+      font-size: 0.65rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    /* 日期选择条 */
+    .tcm-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      padding: 0.6rem 0.8rem;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+    }
+    .tcm-date-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tcm-date-display {
+      text-align: center;
+    }
+    .tcm-date-main {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tcm-date-sub {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    /* 泡脚提示 */
+    .tcm-foot-bath {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+    .tcm-foot-bath-icon {
+      font-size: 1.5rem;
+    }
+    .tcm-foot-bath-text {
+      font-size: 0.8rem;
+      color: #1e40af;
+      line-height: 1.4;
+    }
+    .tcm-foot-bath-text b {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 768px) {
+      .tcm-checklist {
+        grid-template-columns: 1fr 1fr;
+      }
+      .tcm-phases-overview {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.3rem;
+      }
+      .tcm-phase-mini {
+        padding: 0.5rem 0.2rem;
+      }
+      .tcm-phase-mini-icon {
+        font-size: 1.1rem;
+      }
+      .tcm-phase-mini-name {
+        font-size: 0.65rem;
+      }
+      .tcm-phase-mini-range {
+        font-size: 0.6rem;
+      }
+    }
+    @media (max-width: 380px) {
+      .tcm-checklist {
+        grid-template-columns: 1fr;
+      }
+      .tcm-diet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body style="background:#fff5f6">
@@ -1387,6 +1773,9 @@
       </a>
       <a class="drawer-item" data-view="period" onclick="switchView('period')">
         <span class="di-icon">🌸</span><span>经期管理</span>
+      </a>
+      <a class="drawer-item" data-view="tcm" onclick="switchView('tcm')">
+        <span class="di-icon">🌿</span><span>调理日历</span>
       </a>
       <div style="border-top:1px solid var(--rule);margin:0.5rem 0;padding-top:0.5rem">
         <a class="drawer-item" onclick="exportData()" style="color:var(--accent)">
@@ -1580,6 +1969,20 @@
             </div>
             <p class="period-hint" id="periodHint">预计 8月10日开始 · 注意提前准备</p>
             <button class="btn btn-ghost" style="width:100%;margin-top:0.6rem;justify-content:center;font-size:0.75rem;padding:0.4rem 0.8rem" onclick="switchView('period')">查看详情</button>
+          </div>
+
+          <!-- 调理日历卡片 -->
+          <div class="side-card tcm-sidebar-card" onclick="switchView('tcm')" style="cursor:pointer;background:linear-gradient(135deg,#fdf2f8,#fce7f3)">
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem">
+              <span style="font-size:1.5rem">🌿</span>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;color:var(--accent)">中医调理日历</div>
+                <div style="font-size:0.72rem;color:#9ca3af" id="tcmSidebarPhase">顺应周期调理</div>
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5">
+              茶饮 · 食疗 · 穴位 · 运动<br>四阶段专属养生方案
+            </div>
           </div>
         </aside>
       </div>
@@ -1883,6 +2286,148 @@
       <div class="period-tips-card">
         <h3>💡 小贴士</h3>
         <p id="periodTip">经期注意保暖，多喝热水，避免剧烈运动。</p>
+      </div>
+    </div>
+
+    <!-- TCM Calendar View (调理日历) -->
+    <div class="view" id="viewTcm">
+      <div class="tcm-view-header">
+        <h2>🌿 中医调理日历</h2>
+        <p class="tcm-subtitle">顺应周期，由内而外的呵护</p>
+      </div>
+
+      <!-- 日期选择条 -->
+      <div class="tcm-date-bar">
+        <button class="tcm-date-btn" onclick="tcmPrevDay()">‹</button>
+        <div class="tcm-date-display">
+          <div class="tcm-date-main" id="tcmDateMain">今天</div>
+          <div class="tcm-date-sub" id="tcmDateSub">周期第 -- 天</div>
+        </div>
+        <button class="tcm-date-btn" onclick="tcmNextDay()">›</button>
+      </div>
+
+      <!-- 四阶段总览 -->
+      <div class="tcm-phases-overview" id="tcmPhasesOverview">
+        <div class="tcm-phase-mini" data-phase="period" onclick="showTcmPhase('period')">
+          <div class="tcm-phase-mini-icon">🌸</div>
+          <div class="tcm-phase-mini-name">经期</div>
+          <div class="tcm-phase-mini-range">第1-5天</div>
+        </div>
+        <div class="tcm-phase-mini" data-phase="post" onclick="showTcmPhase('post')">
+          <div class="tcm-phase-mini-icon">🌱</div>
+          <div class="tcm-phase-mini-name">经后期</div>
+          <div class="tcm-phase-mini-range">第6-12天</div>
+        </div>
+        <div class="tcm-phase-mini" data-phase="ovulation" onclick="showTcmPhase('ovulation')">
+          <div class="tcm-phase-mini-icon">✨</div>
+          <div class="tcm-phase-mini-name">排卵期</div>
+          <div class="tcm-phase-mini-range">第13-16天</div>
+        </div>
+        <div class="tcm-phase-mini" data-phase="premenstrual" onclick="showTcmPhase('premenstrual')">
+          <div class="tcm-phase-mini-icon">🌙</div>
+          <div class="tcm-phase-mini-name">经前期</div>
+          <div class="tcm-phase-mini-range">第17-28天</div>
+        </div>
+      </div>
+
+      <!-- 当前阶段卡片 -->
+      <div class="tcm-phase-card">
+        <div class="tcm-phase-header">
+          <div class="tcm-phase-title">
+            <div class="tcm-phase-icon" id="tcmPhaseIcon">🌸</div>
+            <div>
+              <div class="tcm-phase-name" id="tcmPhaseName">经期</div>
+              <div class="tcm-phase-days" id="tcmPhaseRange">第1-5天</div>
+            </div>
+          </div>
+          <div class="tcm-cycle-badge" id="tcmCycleBadge">周期第1天</div>
+        </div>
+        <div class="tcm-phase-desc" id="tcmPhaseDesc">
+          以"通"为顺，暖宫排毒。注意保暖休息，让经血顺畅排出。
+        </div>
+
+        <!-- 今日调理清单 -->
+        <div class="tcm-checklist" id="tcmChecklist">
+          <div class="tcm-check-item">
+            <span class="tcm-check-icon">🍵</span>
+            <span class="tcm-check-label">今日茶饮</span>
+            <span class="tcm-check-content" id="tcmTea">姜枣桂圆茶</span>
+          </div>
+          <div class="tcm-check-item">
+            <span class="tcm-check-icon">🍲</span>
+            <span class="tcm-check-label">今日食疗</span>
+            <span class="tcm-check-content" id="tcmFood">当归生姜羊肉汤</span>
+          </div>
+          <div class="tcm-check-item">
+            <span class="tcm-check-icon">🏃</span>
+            <span class="tcm-check-label">运动建议</span>
+            <span class="tcm-check-content" id="tcmExercise">慢走/拉伸</span>
+          </div>
+          <div class="tcm-check-item">
+            <span class="tcm-check-icon">😴</span>
+            <span class="tcm-check-label">作息建议</span>
+            <span class="tcm-check-content" id="tcmSleep">22:00前入睡</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 节气养生提示 -->
+      <div class="tcm-solar-card" id="tcmSolarCard">
+        <h3>🌾 <span id="tcmSolarName">冬至</span>养生</h3>
+        <p id="tcmSolarTip">冬至一阳初生，宜进补养阳，多食饺子、汤圆，早睡养精。</p>
+      </div>
+
+      <!-- 穴位保健 -->
+      <div class="tcm-detail-section">
+        <h3><span class="tcm-dot"></span>穴位按摩</h3>
+        <div class="tcm-acupoints" id="tcmAcupoints">
+          <span class="tcm-acupoint">关元穴</span>
+          <span class="tcm-acupoint">足三里</span>
+          <span class="tcm-acupoint">三阴交</span>
+        </div>
+        <div class="tcm-foot-bath" id="tcmFootBath">
+          <span class="tcm-foot-bath-icon">🦶</span>
+          <div class="tcm-foot-bath-text">
+            <b>睡前泡脚</b>
+            水温40-42℃，泡15-20分钟至微微出汗，艾叶生姜煮水泡脚更佳
+          </div>
+        </div>
+      </div>
+
+      <!-- 饮食宜忌 -->
+      <div class="tcm-detail-section">
+        <h3><span class="tcm-dot"></span>饮食宜忌</h3>
+        <div class="tcm-diet-grid">
+          <div class="tcm-diet-col tcm-diet-good">
+            <h4>✓ 宜多吃</h4>
+            <ul class="tcm-diet-list" id="tcmDietGood">
+              <li>温性食物：红枣、桂圆</li>
+              <li>温补汤品：羊肉汤</li>
+              <li>黑色食物：黑豆、黑芝麻</li>
+              <li>健脾食物：山药、莲子</li>
+            </ul>
+          </div>
+          <div class="tcm-diet-col tcm-diet-bad">
+            <h4>✗ 少吃/不吃</h4>
+            <ul class="tcm-diet-list" id="tcmDietBad">
+              <li>生冷寒凉：冰饮、冰淇淋</li>
+              <li>寒性水果：西瓜、梨</li>
+              <li>辛辣刺激：辣椒、花椒</li>
+              <li>浓茶咖啡：影响铁吸收</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 注意事项 -->
+      <div class="tcm-detail-section">
+        <h3><span class="tcm-dot"></span>注意事项</h3>
+        <ul class="tcm-detail-list" id="tcmCautions">
+          <li>注意腰腹保暖，避免受凉</li>
+          <li>不宜剧烈运动，可轻柔拉伸</li>
+          <li>保持心情舒畅，避免情绪波动</li>
+          <li>勤换卫生用品，注意私处清洁</li>
+        </ul>
       </div>
     </div>
 
@@ -2244,6 +2789,393 @@
     function renderHomeWellness() {
       if (!wellnessData) fetchWeather();
       else renderWellnessData();
+    }
+
+    // ===== TCM Calendar View Functions (调理日历) =====
+    var tcmViewDate = null; // 当前查看的日期，null表示今天
+
+    // 四阶段调理方案（基于中医诊疗方案）
+    var tcmPhases = {
+      period: {
+        name: '经期',
+        icon: '🌸',
+        range: '第1-5天',
+        startDay: 1,
+        endDay: 5,
+        desc: '以"通"为顺，暖宫排毒。此时气血下泄，宜温宜通，让经血顺畅排出，注意保暖休息。',
+        tea: '姜枣桂圆茶',
+        teaDesc: '生姜3片+红枣5颗+桂圆10颗，煮水代茶饮，温经散寒',
+        food: '当归生姜羊肉汤',
+        foodDesc: '当归20g+生姜30g+羊肉500g，炖汤温阳补血',
+        exercise: '慢走/轻柔拉伸',
+        exerciseDesc: '避免剧烈运动，每天慢走20-30分钟，可做猫式拉伸',
+        sleep: '22:00前入睡',
+        sleepDesc: '早睡养肝血，保证7-8小时睡眠',
+        acupoints: ['关元穴', '足三里', '三阴交'],
+        acupointDesc: '每穴按揉3-5分钟，以酸胀为度',
+        footBath: true,
+        footBathDesc: '艾叶生姜煮水泡脚，水温40-42℃，泡15-20分钟至微微出汗',
+        dietGood: [
+          '温性食物：红枣、桂圆、生姜',
+          '温补汤品：羊肉汤、鸡汤',
+          '补血食物：红糖、红豆、菠菜',
+          '易消化：小米粥、山药粥'
+        ],
+        dietBad: [
+          '生冷寒凉：冰饮、冰淇淋、生鱼片',
+          '寒性水果：西瓜、梨、柚子',
+          '辛辣刺激：辣椒、花椒、火锅',
+          '浓茶咖啡：影响铁吸收'
+        ],
+        cautions: [
+          '注意腰腹保暖，避免受凉吹冷风',
+          '不宜剧烈运动，可轻柔拉伸散步',
+          '保持心情舒畅，避免情绪大起大落',
+          '勤换卫生用品，注意私处清洁干燥',
+          '避免盆浴和游泳，防止感染'
+        ]
+      },
+      post: {
+        name: '经后期',
+        icon: '🌱',
+        range: '第6-12天',
+        startDay: 6,
+        endDay: 12,
+        desc: '滋阴养血，补肾健脾。经后气血亏虚，宜进补滋养，为下一周期储备能量。',
+        tea: '黑豆桂圆饮',
+        teaDesc: '黑豆30g+桂圆15g+红枣5颗，煮水代茶饮，补肾养血',
+        food: '山药芡实莲子粥',
+        foodDesc: '山药30g+芡实20g+莲子20g+大米，煮粥健脾益肾',
+        exercise: '快走/八段锦',
+        exerciseDesc: '每天快走40分钟或练习八段锦，疏通经络',
+        sleep: '22:30前入睡',
+        sleepDesc: '早睡养阴血，可午休20分钟',
+        acupoints: ['足三里', '三阴交', '涌泉穴'],
+        acupointDesc: '每穴按揉3-5分钟，涌泉穴睡前按揉最佳',
+        footBath: true,
+        footBathDesc: '温水泡脚，可加少许盐，引火下行助睡眠',
+        dietGood: [
+          '黑色食物：黑豆、黑芝麻、黑木耳',
+          '补肾食物：核桃、枸杞、山药',
+          '高蛋白：鸡蛋、鱼肉、豆制品',
+          '健脾食物：莲子、芡实、薏米'
+        ],
+        dietBad: [
+          '生冷寒凉：冰饮、寒性水果',
+          '过度节食：影响气血生成',
+          '甜食过多：助湿生痰',
+          '熬夜：耗伤阴血'
+        ],
+        cautions: [
+          '循序渐进增加运动量，避免突然剧烈运动',
+          '注意饮食营养，多吃优质蛋白',
+          '保持规律作息，不要熬夜',
+          '可适当进补，但不宜过于滋腻',
+          '注意私处卫生，勤换内裤'
+        ]
+      },
+      ovulation: {
+        name: '排卵期',
+        icon: '✨',
+        range: '第13-16天',
+        startDay: 13,
+        endDay: 16,
+        desc: '温阳通络，促进排卵。此时阳气渐盛，宜温宜动，帮助卵子顺利排出。',
+        tea: '陈皮姜枣饮',
+        teaDesc: '陈皮6g+生姜3片+红枣5颗，煮水温阳理气',
+        food: '艾叶生姜煮蛋',
+        foodDesc: '艾叶10g+生姜3片+鸡蛋2个，煮蛋温经散寒助孕',
+        exercise: '适度运动/跳绳',
+        exerciseDesc: '每天跳绳200-300下或慢跑30分钟，促进排卵',
+        sleep: '23:00前入睡',
+        sleepDesc: '保证充足睡眠，让身体自然排卵',
+        acupoints: ['关元穴', '太冲穴', '三阴交'],
+        acupointDesc: '每穴按揉3-5分钟，太冲穴疏肝理气',
+        footBath: true,
+        footBathDesc: '温水泡脚，促进血液循环',
+        dietGood: [
+          '温阳食物：韭菜、洋葱、生姜',
+          '富含维E：坚果、牛油果、橄榄油',
+          '优质蛋白：鱼虾、鸡蛋、牛奶',
+          '活血食物：红糖、山楂（适量）'
+        ],
+        dietBad: [
+          '生冷寒凉：冰饮、生冷食物',
+          '过度劳累：耗伤阳气',
+          '情绪紧张：影响排卵',
+          '寒凉药物：如有不适请咨询医生'
+        ],
+        cautions: [
+          '保持心情愉快，避免过度紧张焦虑',
+          '注意保暖，尤其腰腹部',
+          '适度运动有助于排卵，但不要过度',
+          '备孕可安排同房，避孕则需注意',
+          '观察白带变化，了解身体信号'
+        ]
+      },
+      premenstrual: {
+        name: '经前期',
+        icon: '🌙',
+        range: '第17-28天',
+        startDay: 17,
+        endDay: 28,
+        desc: '疏肝理气，活血化瘀。此时阳气渐收，宜疏宜通，缓解经前不适，为经期做准备。',
+        tea: '陈皮姜枣饮',
+        teaDesc: '陈皮6g+生姜2片+红枣3颗，煮水疏肝理气',
+        food: '山药芡实莲子粥',
+        foodDesc: '山药30g+芡实20g+莲子20g，健脾安神缓解经前不适',
+        exercise: '瑜伽/深蹲臀桥',
+        exerciseDesc: '每天做深蹲20个×3组+臀桥，促进盆腔血液循环',
+        sleep: '22:30前入睡',
+        sleepDesc: '早睡养肝，避免熬夜加重经前综合征',
+        acupoints: ['太冲穴', '三阴交', '涌泉穴'],
+        acupointDesc: '太冲穴疏肝解郁，涌泉穴引火下行',
+        footBath: true,
+        footBathDesc: '艾叶红花泡脚，活血化瘀缓解经前胀痛',
+        dietGood: [
+          '疏肝食物：玫瑰花、陈皮、佛手',
+          '含钙食物：牛奶、豆制品、虾皮',
+          '富含B族：全麦、燕麦、瘦肉',
+          '活血食物：红糖、红枣（经前3天开始）'
+        ],
+        dietBad: [
+          '高盐食物：加重水肿',
+          '高糖食物：情绪波动更大',
+          '咖啡因：加重乳房胀痛和焦虑',
+          '辛辣刺激：加重经前不适'
+        ],
+        cautions: [
+          '注意调节情绪，避免烦躁易怒',
+          '饮食清淡，减少盐分摄入',
+          '适当运动缓解经前综合征',
+          '注意保暖，为经期做准备',
+          '记录身体变化，了解自己的规律'
+        ]
+      }
+    };
+
+    // 获取指定日期的周期天数
+    function getTcmCycleDay(date) {
+      var p = getPeriod();
+      var start = new Date(p.start + 'T00:00:00');
+      var d = date || new Date();
+      d.setHours(0, 0, 0, 0);
+      var diffDays = Math.floor((d - start) / 86400000);
+      var cycleDay = diffDays + 1;
+      // 计算在当前周期中的天数
+      while (cycleDay <= 0) cycleDay += p.cycle;
+      while (cycleDay > p.cycle) cycleDay -= p.cycle;
+      return cycleDay;
+    }
+
+    // 根据周期天数获取阶段
+    function getTcmPhase(cycleDay) {
+      if (cycleDay <= 5) return 'period';
+      if (cycleDay <= 12) return 'post';
+      if (cycleDay <= 16) return 'ovulation';
+      return 'premenstrual';
+    }
+
+    // 获取阶段信息
+    function getTcmPhaseInfo(phaseKey) {
+      return tcmPhases[phaseKey] || tcmPhases.period;
+    }
+
+    // 渲染调理日历
+    function renderTcmView() {
+      var viewDate = tcmViewDate ? new Date(tcmViewDate) : new Date();
+      viewDate.setHours(0, 0, 0, 0);
+
+      var cycleDay = getTcmCycleDay(new Date(viewDate));
+      var phaseKey = getTcmPhase(cycleDay);
+      var phase = getTcmPhaseInfo(phaseKey);
+
+      // 更新日期显示
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var dateMainEl = document.getElementById('tcmDateMain');
+      var dateSubEl = document.getElementById('tcmDateSub');
+      if (dateMainEl) {
+        if (viewDate.getTime() === today.getTime()) {
+          dateMainEl.textContent = '今天';
+        } else {
+          var diff = Math.floor((viewDate - today) / 86400000);
+          if (diff === 1) dateMainEl.textContent = '明天';
+          else if (diff === -1) dateMainEl.textContent = '昨天';
+          else dateMainEl.textContent = (viewDate.getMonth() + 1) + '月' + viewDate.getDate() + '日';
+        }
+      }
+      if (dateSubEl) {
+        dateSubEl.textContent = '周期第 ' + cycleDay + ' 天 · ' + phase.name;
+      }
+
+      // 更新阶段高亮
+      var phaseMinis = document.querySelectorAll('.tcm-phase-mini');
+      phaseMinis.forEach(function(el) {
+        el.classList.toggle('active', el.dataset.phase === phaseKey);
+      });
+
+      // 更新阶段卡片
+      var phaseIconEl = document.getElementById('tcmPhaseIcon');
+      var phaseNameEl = document.getElementById('tcmPhaseName');
+      var phaseRangeEl = document.getElementById('tcmPhaseRange');
+      var cycleBadgeEl = document.getElementById('tcmCycleBadge');
+      var phaseDescEl = document.getElementById('tcmPhaseDesc');
+
+      if (phaseIconEl) phaseIconEl.textContent = phase.icon;
+      if (phaseNameEl) phaseNameEl.textContent = phase.name;
+      if (phaseRangeEl) phaseRangeEl.textContent = phase.range;
+      if (cycleBadgeEl) cycleBadgeEl.textContent = '周期第' + cycleDay + '天';
+      if (phaseDescEl) phaseDescEl.textContent = phase.desc;
+
+      // 更新今日清单
+      var teaEl = document.getElementById('tcmTea');
+      var foodEl = document.getElementById('tcmFood');
+      var exerciseEl = document.getElementById('tcmExercise');
+      var sleepEl = document.getElementById('tcmSleep');
+
+      if (teaEl) teaEl.textContent = phase.tea;
+      if (foodEl) foodEl.textContent = phase.food;
+      if (exerciseEl) exerciseEl.textContent = phase.exercise;
+      if (sleepEl) sleepEl.textContent = phase.sleep;
+
+      // 更新穴位
+      var acupointsEl = document.getElementById('tcmAcupoints');
+      if (acupointsEl) {
+        acupointsEl.innerHTML = '';
+        phase.acupoints.forEach(function(ap) {
+          var span = document.createElement('span');
+          span.className = 'tcm-acupoint';
+          span.textContent = ap;
+          acupointsEl.appendChild(span);
+        });
+      }
+
+      // 更新泡脚提示
+      var footBathEl = document.getElementById('tcmFootBath');
+      if (footBathEl) {
+        if (phase.footBath) {
+          footBathEl.style.display = 'flex';
+          var textEl = footBathEl.querySelector('.tcm-foot-bath-text');
+          if (textEl) {
+            textEl.innerHTML = '<b>睡前泡脚</b>' + phase.footBathDesc;
+          }
+        } else {
+          footBathEl.style.display = 'none';
+        }
+      }
+
+      // 更新饮食宜忌
+      var dietGoodEl = document.getElementById('tcmDietGood');
+      var dietBadEl = document.getElementById('tcmDietBad');
+      if (dietGoodEl) {
+        dietGoodEl.innerHTML = '';
+        phase.dietGood.forEach(function(item) {
+          var li = document.createElement('li');
+          li.textContent = item;
+          dietGoodEl.appendChild(li);
+        });
+      }
+      if (dietBadEl) {
+        dietBadEl.innerHTML = '';
+        phase.dietBad.forEach(function(item) {
+          var li = document.createElement('li');
+          li.textContent = item;
+          dietBadEl.appendChild(li);
+        });
+      }
+
+      // 更新注意事项
+      var cautionsEl = document.getElementById('tcmCautions');
+      if (cautionsEl) {
+        cautionsEl.innerHTML = '';
+        phase.cautions.forEach(function(item) {
+          var li = document.createElement('li');
+          li.textContent = item;
+          cautionsEl.appendChild(li);
+        });
+      }
+
+      // 更新节气养生
+      updateTcmSolarTerm(viewDate);
+    }
+
+    // 更新节气养生提示
+    function updateTcmSolarTerm(date) {
+      var solar = getSolarTerm(date);
+      var solarTips = {
+        '立春': '立春阳气生发，宜多吃芽菜、韭菜，适当运动助阳气升发。经期后可增加户外活动。',
+        '雨水': '雨水湿气渐重，宜健脾祛湿，可食薏米、山药、茯苓。注意保暖防倒春寒。',
+        '惊蛰': '惊蛰万物复苏，宜早睡早起，多吃清淡蔬菜，护肝养脾。情绪保持舒畅。',
+        '春分': '春分阴阳平衡，宜调和气血，多吃时令蔬菜，保持心情舒畅。适宜户外运动。',
+        '清明': '清明肝旺脾弱，宜清淡饮食，多食荠菜、菠菜，踏青放松心情。注意调节情绪。',
+        '谷雨': '谷雨湿气加重，宜健脾祛湿，可饮谷雨茶，少食生冷。注意私处防潮。',
+        '立夏': '立夏心火渐旺，宜养心，多吃苦瓜、莲子，避免情绪波动。午睡养心神。',
+        '小满': '小满湿热交加，宜清热利湿，多食绿豆、冬瓜，注意防暑。少吃油腻辛辣。',
+        '芒种': '芒种湿热最盛，宜清淡饮食，多吃瓜果，中午适当休息。避免贪凉。',
+        '夏至': '夏至阳极阴生，宜养心安神，多食苦味食物，晚睡早起。避免过度出汗。',
+        '小暑': '小暑暑热渐盛，宜清热解暑，多食西瓜、绿豆汤，避免暴晒。心静自然凉。',
+        '大暑': '大暑一年最热，宜补气养阴，多食银耳、百合，少动多静。冬病夏治好时机。',
+        '立秋': '立秋燥气渐生，宜滋阴润肺，多食梨、百合、银耳，少吃辛辣。早睡早起。',
+        '处暑': '处暑秋燥明显，宜润肺养胃，多食蜂蜜、芝麻，早睡早起。增减衣物防感冒。',
+        '白露': '白露昼夜温差大，宜保暖防燥，多食银耳、莲藕，不露脚踝。注意腰腹保暖。',
+        '秋分': '秋分阴阳平衡，宜养阴润燥，多食百合、山药，适量运动。早睡早起。',
+        '寒露': '寒露寒气加重，宜温阳御寒，多食羊肉、红枣，注意添衣。每晚泡脚驱寒。',
+        '霜降': '霜降寒气盛，宜进补御寒，多食牛肉、核桃，早睡晚起。适当进补为冬藏做准备。',
+        '立冬': '立冬万物收藏，宜补肾养阳，多食黑芝麻、核桃，早睡晚起。减少外出避寒。',
+        '小雪': '小雪寒气渐深，宜温补脾胃，多食山药、红薯，注意保暖。多晒太阳补阳气。',
+        '大雪': '大雪阴气最盛，宜大补元气，多食羊肉、人参，减少外出。静养藏精。',
+        '冬至': '冬至一阳初生，宜进补养阳，多食饺子、汤圆，早睡养精。此时进补效果最佳。',
+        '小寒': '小寒寒气逼人，宜温补驱寒，多食姜、红枣，注意头足保暖。三九补一冬。',
+        '大寒': '大寒一年最冷，宜大补元气，多食羊肉、鸡汤，待春暖花开。防寒保暖是第一要务。'
+      };
+
+      var solarNameEl = document.getElementById('tcmSolarName');
+      var solarTipEl = document.getElementById('tcmSolarTip');
+      if (solarNameEl) solarNameEl.textContent = solar;
+      if (solarTipEl) solarTipEl.textContent = solarTips[solar] || '顺时养生，健康常伴。';
+    }
+
+    // 日期导航
+    function tcmPrevDay() {
+      if (!tcmViewDate) tcmViewDate = new Date();
+      tcmViewDate = new Date(tcmViewDate);
+      tcmViewDate.setDate(tcmViewDate.getDate() - 1);
+      renderTcmView();
+    }
+
+    function tcmNextDay() {
+      if (!tcmViewDate) tcmViewDate = new Date();
+      tcmViewDate = new Date(tcmViewDate);
+      tcmViewDate.setDate(tcmViewDate.getDate() + 1);
+      renderTcmView();
+    }
+
+    // 点击阶段卡片查看对应阶段
+    function showTcmPhase(phaseKey) {
+      var phase = getTcmPhaseInfo(phaseKey);
+      // 跳转到该阶段的第一天
+      var p = getPeriod();
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var cycleDay = getTcmCycleDay(today);
+
+      var targetDay = phase.startDay;
+      var diff = targetDay - cycleDay;
+      tcmViewDate = new Date(today);
+      tcmViewDate.setDate(tcmViewDate.getDate() + diff);
+      renderTcmView();
+    }
+
+    // 更新首页侧边栏调理日历卡片
+    function updateTcmSidebar() {
+      var cycleDay = getTcmCycleDay(new Date());
+      var phaseKey = getTcmPhase(cycleDay);
+      var phase = getTcmPhaseInfo(phaseKey);
+      var el = document.getElementById('tcmSidebarPhase');
+      if (el) {
+        el.textContent = phase.icon + ' 当前：' + phase.name + '（第' + cycleDay + '天）';
+      }
     }
 
     // ===== Period View Functions =====
@@ -3149,6 +4081,7 @@
       else if (view === 'quote') renderQuoteView();
       else if (view === 'period') renderPeriodView();
       else if (view === 'wellness') renderWellnessView();
+      else if (view === 'tcm') { tcmViewDate = null; renderTcmView(); }
       else if (view === 'diary') renderDiaryView();
       else if (view === 'stock') initStockView();
     }
@@ -3868,6 +4801,7 @@
       renderPeriod();
       renderSideWord();
       renderHomeWellness();
+      updateTcmSidebar();
     }
 
     function renderWorkTasks() {
