@@ -1499,9 +1499,12 @@
     }
 
     /* 配方/穴位详情弹层 */
+    body.tcm-sheet-open { overflow: hidden; }
     .tcm-sheet-mask {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(31, 41, 55, 0.45);
       display: none;
       align-items: flex-end;
@@ -1788,8 +1791,30 @@
     /* 移动端适配 */
     @media (max-width: 768px) {
       .tcm-checklist {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
       }
+      .tcm-sheet {
+        max-height: 78vh;
+        border-radius: 16px 16px 0 0;
+        padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom));
+        -webkit-overflow-scrolling: touch;
+      }
+      .tcm-sheet-head span { font-size: 0.9rem; }
+      .tcm-sheet-card { padding: 0.6rem 0.7rem; margin-bottom: 0.5rem; }
+      .tcm-sheet-name { font-size: 0.82rem; }
+      .tcm-detail-line { font-size: 0.76rem; line-height: 1.6; }
+      .tcm-check-content { font-size: 0.78rem; }
+      .tcm-check-item {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.6rem 0.75rem;
+      }
+      .tcm-check-icon { font-size: 1.1rem; }
+      .tcm-check-label { min-width: 4rem; }
+      .tcm-check-content { flex: 1; }
+      .tcm-check-hint { flex-shrink: 0; }
     }
     @media (max-width: 380px) {
       .tcm-checklist {
@@ -1798,6 +1823,7 @@
       .tcm-diet-grid {
         grid-template-columns: 1fr;
       }
+      .tcm-sheet { max-height: 82vh; }
     }
   </style>
 </head>
@@ -2449,17 +2475,6 @@
         <h3><span class="tcm-dot"></span>这些时候要停 / 要注意</h3>
         <ul class="tcm-detail-list" id="tcmCautions"></ul>
       </div>
-
-      <!-- 配方/穴位详情弹层 -->
-      <div class="tcm-sheet-mask" id="tcmSheetMask" onclick="tcmCloseSheet()">
-        <div class="tcm-sheet" onclick="event.stopPropagation()">
-          <div class="tcm-sheet-head">
-            <span id="tcmSheetTitle">详情</span>
-            <button class="tcm-sheet-close" onclick="tcmCloseSheet()">✕</button>
-          </div>
-          <div id="tcmSheetBody"></div>
-        </div>
-      </div>
     </div>
 
     <!-- Diary View -->
@@ -2933,11 +2948,13 @@
       if (t) t.textContent = title;
       if (b) b.innerHTML = html;
       m.classList.add('open');
+      document.body.classList.add('tcm-sheet-open');
     }
 
     function tcmCloseSheet() {
       var m = document.getElementById('tcmSheetMask');
       if (m) m.classList.remove('open');
+      document.body.classList.remove('tcm-sheet-open');
     }
 
     function tcmShowTea() {
@@ -7124,6 +7141,17 @@
       </div>
       <div id="dictResult" class="dict-result" style="padding:0.8rem"></div>
       <div class="dict-history" id="dictHistory" style="padding:0 0.8rem 0.8rem"></div>
+    </div>
+  </div>
+
+  <!-- 调理日历 配方/穴位详情弹层（挂在 body 下，避免被 .view 的动画改变定位基准） -->
+  <div class="tcm-sheet-mask" id="tcmSheetMask" onclick="tcmCloseSheet()">
+    <div class="tcm-sheet" onclick="event.stopPropagation()">
+      <div class="tcm-sheet-head">
+        <span id="tcmSheetTitle">详情</span>
+        <button class="tcm-sheet-close" onclick="tcmCloseSheet()">✕</button>
+      </div>
+      <div id="tcmSheetBody"></div>
     </div>
   </div>
 </body>
