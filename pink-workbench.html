@@ -547,65 +547,6 @@
     }
     .pdm-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* === Wellness Card (Home Sidebar) === */
-    .wellness-card {
-      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .wellness-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-    .wellness-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
-    .wellness-icon { font-size: 1.5rem; }
-    .wellness-name { font-size: 0.85rem; font-weight: 700; color: #166534; }
-    .wellness-weather { font-size: 0.72rem; color: #15803d; }
-    .wellness-body { display: flex; flex-direction: column; gap: 0.3rem; }
-    .wellness-item { font-size: 0.78rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* === Wellness View === */
-    .wellness-view-header { text-align: center; margin-bottom: 1rem; }
-    .wellness-view-header h2 { font-size: 1.5rem; color: #16a34a; margin-bottom: 0.3rem; }
-    .wellness-subtitle { font-size: 0.85rem; color: var(--muted); }
-
-    .wellness-weather-card {
-      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-      border-radius: 16px;
-      padding: 1.2rem;
-      margin-bottom: 0.75rem;
-    }
-    .ww-main { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
-    .ww-temp { font-size: 2.2rem; font-weight: 700; color: #1e40af; }
-    .ww-info { flex: 1; }
-    .ww-condition { font-size: 0.9rem; font-weight: 600; color: #1e3a5f; }
-    .ww-city { font-size: 0.75rem; color: #3b82f6; }
-    .ww-icon { font-size: 2.5rem; }
-    .ww-details { display: flex; gap: 0.5rem; }
-    .ww-detail { flex: 1; background: rgba(255,255,255,0.6); border-radius: 8px; padding: 0.4rem; text-align: center; font-size: 0.75rem; }
-    .ww-detail span:first-child { display: block; color: #3b82f6; margin-bottom: 0.1rem; }
-    .ww-detail span:last-child { font-weight: 600; color: #1e40af; }
-
-    .wellness-today-card {
-      background: var(--bg2);
-      border-radius: 16px;
-      padding: 1rem;
-      margin-bottom: 0.75rem;
-      border: 1px solid var(--rule);
-    }
-    .wellness-today-card h3 { font-size: 0.95rem; color: var(--ink); margin-bottom: 0.75rem; }
-    .wt-list { display: flex; flex-direction: column; gap: 0.6rem; }
-    .wt-item { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: var(--bg); border-radius: 10px; }
-    .wt-icon { font-size: 1.3rem; flex-shrink: 0; }
-    .wt-text { flex: 1; }
-    .wt-text b { font-size: 0.85rem; color: var(--ink); display: block; margin-bottom: 0.15rem; }
-    .wt-text p { font-size: 0.8rem; color: var(--muted); margin: 0; line-height: 1.5; }
-
-    .wellness-solar-card {
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border-radius: 16px;
-      padding: 1rem;
-    }
-    .wellness-solar-card h3 { font-size: 0.9rem; color: #92400e; margin-bottom: 0.5rem; }
-    .wellness-solar-card p { font-size: 0.85rem; color: #78350f; line-height: 1.6; margin: 0; }
-
     /* === Memo Card === */
     .memo-card { }
     .memo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
@@ -1198,9 +1139,8 @@
       /* 侧边栏：单词卡片全宽，其余两列 */
       .sidebar { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
       .sidebar .side-word-card { grid-column: 1 / -1; order: -1; }
-      .sidebar .wellness-card { grid-column: 1 / -1; order: 0; }
+      .sidebar .tcm-sidebar-card { grid-column: 1 / -1; order: 0; }
       .sidebar .period-card { grid-column: 1 / -1; order: 1; }
-      .sidebar .tcm-sidebar-card { grid-column: 1 / -1; order: 2; }
       
       /* 隐藏今日进度卡片（统计栏已展示进度） */
       .sidebar .side-card:first-child { display: none; }
@@ -1217,11 +1157,6 @@
       .side-word-card .swc-meaning { font-size: 0.92rem !important; line-height: 1.5; margin-bottom: 0.7rem; }
       .swc-btn { font-size: 0.82rem !important; padding: 0.5rem 0.7rem !important; min-height: 40px; }
       .swc-counter { font-size: 0.75rem; margin-top: 0.5rem; }
-      
-      /* 养生卡片紧凑 */
-      .wellness-header { margin-bottom: 0.4rem; }
-      .wellness-name { font-size: 0.85rem; }
-      .wellness-item { font-size: 0.78rem; }
       
       /* 经期卡片紧凑 */
       .period-compact { margin-bottom: 0.3rem; }
@@ -1282,16 +1217,6 @@
       .psr-value .psr-num { font-size: 1.2rem; }
       .pmc-day { font-size: 0.58rem; }
       .pmc-weekdays span { font-size: 0.48rem; }
-      
-      /* 养生 */
-      .wellness-view-header h2 { font-size: 1.2rem; }
-      .ww-temp { font-size: 1.8rem; }
-      .ww-icon { font-size: 2rem; }
-      .ww-details { flex-wrap: wrap; }
-      .ww-detail { min-width: calc(50% - 0.25rem); }
-      .wt-item { padding: 0.5rem; }
-      .wt-text b { font-size: 0.8rem; }
-      .wt-text p { font-size: 0.75rem; }
       
       /* 热搜卡片 */
       .hot-card { padding: 0.75rem !important; border-radius: 14px !important; }
@@ -1833,9 +1758,6 @@
       <a class="drawer-item" data-view="diary" onclick="switchView('diary')">
         <span class="di-icon">📖</span><span>每日记录</span>
       </a>
-      <a class="drawer-item" data-view="wellness" onclick="switchView('wellness')">
-        <span class="di-icon">🍵</span><span>养生技巧</span>
-      </a>
       <a class="drawer-item" data-view="period" onclick="switchView('period')">
         <span class="di-icon">🌸</span><span>经期管理</span>
       </a>
@@ -2011,19 +1933,17 @@
             <span style="font-size:0.82rem;color:var(--accent);font-weight:600">快捷查词</span>
             <span style="font-size:0.7rem;color:var(--muted);margin-left:auto">›</span>
           </div>
-          <!-- 养生卡片 -->
-          <div class="side-card wellness-card" onclick="switchView('wellness')" style="cursor:pointer">
-            <div class="wellness-header">
-              <span class="wellness-icon">🍵</span>
-              <div class="wellness-title">
-                <div class="wellness-name">今日养生</div>
-                <div class="wellness-weather" id="wellnessWeather">🌤️ 加载中...</div>
+          <!-- 调理日历卡片（banner） -->
+          <div class="side-card tcm-sidebar-card" onclick="switchView('tcm')" style="cursor:pointer;background:linear-gradient(135deg,#fdf2f8,#fce7f3)">
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem">
+              <span style="font-size:1.5rem">🌿</span>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem;color:var(--accent)">中医调理日历</div>
+                <div style="font-size:0.72rem;color:#9ca3af" id="tcmSidebarPhase">顺应周期调理</div>
               </div>
             </div>
-            <div class="wellness-body" id="wellnessBody">
-              <div class="wellness-item">🥣 <span id="wellnessFood">...</span></div>
-              <div class="wellness-item">😴 <span id="wellnessSleep">...</span></div>
-              <div class="wellness-item">🏃 <span id="wellnessActivity">...</span></div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5">
+              茶饮 · 食疗 · 穴位 · 运动<br>四阶段专属调理方案
             </div>
           </div>
 
@@ -2034,20 +1954,6 @@
             </div>
             <p class="period-hint" id="periodHint">预计 8月10日开始 · 注意提前准备</p>
             <button class="btn btn-ghost" style="width:100%;margin-top:0.6rem;justify-content:center;font-size:0.75rem;padding:0.4rem 0.8rem" onclick="switchView('period')">查看详情</button>
-          </div>
-
-          <!-- 调理日历卡片 -->
-          <div class="side-card tcm-sidebar-card" onclick="switchView('tcm')" style="cursor:pointer;background:linear-gradient(135deg,#fdf2f8,#fce7f3)">
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem">
-              <span style="font-size:1.5rem">🌿</span>
-              <div>
-                <div style="font-weight:700;font-size:0.9rem;color:var(--accent)">中医调理日历</div>
-                <div style="font-size:0.72rem;color:#9ca3af" id="tcmSidebarPhase">顺应周期调理</div>
-              </div>
-            </div>
-            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5">
-              茶饮 · 食疗 · 穴位 · 运动<br>四阶段专属养生方案
-            </div>
           </div>
         </aside>
       </div>
@@ -2213,49 +2119,6 @@
         </div>
         <div class="quote-full-list" id="quoteFullList"></div>
         <div class="pagination" id="quotePagination"></div>
-      </div>
-    </div>
-
-    <!-- Wellness View -->
-    <div class="view" id="viewWellness">
-      <div class="wellness-view-header">
-        <h2>🍵 养生技巧</h2>
-        <p class="wellness-subtitle">顺应天时，健康生活</p>
-      </div>
-
-      <!-- 天气卡片 -->
-      <div class="wellness-weather-card">
-        <div class="ww-main">
-          <div class="ww-temp" id="wwTemp">--°C</div>
-          <div class="ww-info">
-            <div class="ww-condition" id="wwCondition">加载中...</div>
-            <div class="ww-city" id="wwCity">北京</div>
-          </div>
-          <div class="ww-icon" id="wwIcon">🌤️</div>
-        </div>
-        <div class="ww-details">
-          <div class="ww-detail"><span>💧 湿度</span><span id="wwHumidity">--%</span></div>
-          <div class="ww-detail"><span>💨 风速</span><span id="wwWind">--km/h</span></div>
-          <div class="ww-detail"><span>🌡️ 体感</span><span id="wwFeels">--°C</span></div>
-        </div>
-      </div>
-
-      <!-- 今日建议 -->
-      <div class="wellness-today-card">
-        <h3>📋 今日养生建议</h3>
-        <div class="wt-list" id="wellnessTodayList">
-          <div class="wt-item"><span class="wt-icon">🥣</span><div class="wt-text"><b>饮食</b><p id="wtFood">加载中...</p></div></div>
-          <div class="wt-item"><span class="wt-icon">🍵</span><div class="wt-text"><b>茶饮</b><p id="wtDrink">加载中...</p></div></div>
-          <div class="wt-item"><span class="wt-icon">🏃</span><div class="wt-text"><b>运动</b><p id="wtActivity">加载中...</p></div></div>
-          <div class="wt-item"><span class="wt-icon">😴</span><div class="wt-text"><b>作息</b><p id="wtSleep">加载中...</p></div></div>
-          <div class="wt-item"><span class="wt-icon">🧥</span><div class="wt-text"><b>穿衣</b><p id="wtClothing">加载中...</p></div></div>
-        </div>
-      </div>
-
-      <!-- 节气提示 -->
-      <div class="wellness-solar-card">
-        <h3>🌾 节气养生</h3>
-        <p id="solarTermTip">根据当前节气，建议适当调理脾胃，多吃清淡食物。</p>
       </div>
     </div>
 
@@ -2607,244 +2470,6 @@
     var FAV_PER_PAGE = 6;
     var periodCalMonth = new Date().getMonth();
     var periodCalYear = new Date().getFullYear();
-
-    // ===== Wellness Functions =====
-    var wellnessData = null;
-    var wellnessCity = '定位中...';
-    var locationDetected = false;
-
-    function detectUserLocation() {
-      if (locationDetected) return;
-      fetch('https://ipwho.is/')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (data && data.city) {
-            wellnessCity = data.city;
-            locationDetected = true;
-            var cityEl = document.getElementById('wwCity');
-            if (cityEl) cityEl.textContent = wellnessCity;
-            wellnessData = null;
-            fetchWeather();
-          } else {
-            wellnessCity = '北京';
-            locationDetected = true;
-            wellnessData = null;
-            fetchWeather();
-          }
-        })
-        .catch(function() {
-          fetch('https://ipapi.co/json/')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-              if (data && data.city) {
-                wellnessCity = data.city;
-              } else {
-                wellnessCity = '北京';
-              }
-              locationDetected = true;
-              var cityEl = document.getElementById('wwCity');
-              if (cityEl) cityEl.textContent = wellnessCity;
-              wellnessData = null;
-              fetchWeather();
-            })
-            .catch(function() {
-              wellnessCity = '北京';
-              locationDetected = true;
-              wellnessData = null;
-              fetchWeather();
-            });
-        });
-    }
-
-    function getSolarTerm(date) {
-      var month = date.getMonth() + 1;
-      var day = date.getDate();
-      var terms = [
-        { name: '小寒', month: 1, day: 5 }, { name: '大寒', month: 1, day: 20 },
-        { name: '立春', month: 2, day: 4 }, { name: '雨水', month: 2, day: 19 },
-        { name: '惊蛰', month: 3, day: 5 }, { name: '春分', month: 3, day: 20 },
-        { name: '清明', month: 4, day: 5 }, { name: '谷雨', month: 4, day: 20 },
-        { name: '立夏', month: 5, day: 5 }, { name: '小满', month: 5, day: 21 },
-        { name: '芒种', month: 6, day: 6 }, { name: '夏至', month: 6, day: 21 },
-        { name: '小暑', month: 7, day: 7 }, { name: '大暑', month: 7, day: 22 },
-        { name: '立秋', month: 8, day: 7 }, { name: '处暑', month: 8, day: 23 },
-        { name: '白露', month: 9, day: 7 }, { name: '秋分', month: 9, day: 23 },
-        { name: '寒露', month: 10, day: 8 }, { name: '霜降', month: 10, day: 23 },
-        { name: '立冬', month: 11, day: 7 }, { name: '小雪', month: 11, day: 22 },
-        { name: '大雪', month: 12, day: 7 }, { name: '冬至', month: 12, day: 21 }
-      ];
-      var current = null;
-      for (var i = 0; i < terms.length; i++) {
-        if (month < terms[i].month || (month === terms[i].month && day < terms[i].day)) break;
-        current = terms[i];
-      }
-      return current ? current.name : '冬至';
-    }
-
-    function getWellnessAdvice(temp, condition, humidity) {
-      var advice = { food: '', drink: '', activity: '', sleep: '', clothing: '' };
-      var tempNum = parseFloat(temp) || 25;
-      var cond = (condition || '').toLowerCase();
-
-      if (tempNum >= 30) {
-        advice.food = '天气酷热，宜吃绿豆汤、苦瓜、西瓜等清热解暑食物，少吃油腻辛辣。';
-        advice.drink = '多喝淡盐水、菊花茶、金银花茶，及时补充水分，避免脱水。';
-        advice.activity = '避开正午高温时段运动，选择清晨或傍晚散步、游泳，注意防晒。';
-        advice.sleep = '建议22:30前入睡，午间可小憩20-30分钟，保持室内通风。';
-        advice.clothing = '穿透气吸汗的棉麻衣物，浅色为佳，出门戴遮阳帽。';
-      } else if (tempNum >= 20) {
-        advice.food = '气候温和，适宜多吃新鲜蔬果、鱼类、豆制品，保持营养均衡。';
-        advice.drink = '白开水、柠檬水、绿茶都是不错的选择，保持每日1500ml饮水。';
-        advice.activity = '适合户外运动，如慢跑、骑行、瑜伽，每次30-45分钟为宜。';
-        advice.sleep = '建议23:00前入睡，保证7-8小时睡眠，早睡早起精神好。';
-        advice.clothing = '洋葱式穿衣法，方便根据温差增减，备好薄外套。';
-      } else if (tempNum >= 10) {
-        advice.food = '天气转凉，多吃温补食物如红枣、山药、南瓜，少食生冷。';
-        advice.drink = '可以喝姜枣茶、红茶暖胃，水温保持在40-50度最佳。';
-        advice.activity = '选择室内运动或在阳光下快走，运动前充分热身。';
-        advice.sleep = '建议22:00前入睡，睡前泡脚15分钟促进血液循环。';
-        advice.clothing = '注意保暖，尤其护住腰腹和脚踝，出门备一件厚外套。';
-      } else {
-        advice.food = '天气寒冷，多吃羊肉、牛肉、核桃等温热食物，补充热量。';
-        advice.drink = '多喝热水、红糖姜茶，避免冷饮，可适量饮用温黄酒。';
-        advice.activity = '选择室内运动如跳绳、健身操，外出注意防滑保暖。';
-        advice.sleep = '建议21:30前入睡，早睡晚起，保证8小时以上睡眠。';
-        advice.clothing = '穿保暖内衣加羽绒服，戴围巾手套，注意头部保暖。';
-      }
-
-      if (cond.indexOf('rain') !== -1 || cond.indexOf('雨') !== -1) {
-        advice.food += '雨天湿气重，可加薏米、赤小豆祛湿。';
-        advice.activity = '雨天减少外出，可做室内拉伸或冥想。';
-      }
-      if (humidity > 70) {
-        advice.clothing += '湿度大，衣物要彻底晾干再穿。';
-      }
-
-      return advice;
-    }
-
-    function fetchWeather() {
-      if (wellnessData && wellnessData.time && (Date.now() - wellnessData.time < 3600000)) {
-        renderWellnessData();
-        return;
-      }
-      fetch('https://wttr.in/' + encodeURIComponent(wellnessCity) + '?format=j1', { method: 'GET', mode: 'cors' })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (!data || !data.current_condition || !data.current_condition[0]) return;
-          var cc = data.current_condition[0];
-          var temp = cc.temp_C;
-          var condition = cc.lang_zh ? cc.lang_zh[0].value : cc.weatherDesc[0].value;
-          var humidity = cc.humidity;
-          var wind = cc.windspeedKmph;
-          var feels = cc.FeelsLikeC;
-          var advice = getWellnessAdvice(temp, condition, humidity);
-          wellnessData = {
-            temp: temp, condition: condition, humidity: humidity,
-            wind: wind, feels: feels, advice: advice,
-            time: Date.now()
-          };
-          renderWellnessData();
-        })
-        .catch(function() {
-          // 使用默认数据
-          var advice = getWellnessAdvice(28, 'Sunny', 60);
-          wellnessData = {
-            temp: '28', condition: '晴朗', humidity: '60',
-            wind: '10', feels: '30', advice: advice,
-            time: Date.now()
-          };
-          renderWellnessData();
-        });
-    }
-
-    function renderWellnessData() {
-      if (!wellnessData) return;
-      var d = wellnessData;
-      // 主页卡片
-      var weatherEl = document.getElementById('wellnessWeather');
-      var foodEl = document.getElementById('wellnessFood');
-      var sleepEl = document.getElementById('wellnessSleep');
-      var activityEl = document.getElementById('wellnessActivity');
-      if (weatherEl) weatherEl.textContent = (d.condition || '晴朗') + ' ' + d.temp + '°C';
-      if (foodEl) foodEl.textContent = d.advice.food.substring(0, 20) + '...';
-      if (sleepEl) sleepEl.textContent = d.advice.sleep.substring(0, 20) + '...';
-      if (activityEl) activityEl.textContent = d.advice.activity.substring(0, 20) + '...';
-
-      // 详情页
-      var tempEl = document.getElementById('wwTemp');
-      var condEl = document.getElementById('wwCondition');
-      var cityEl = document.getElementById('wwCity');
-      var iconEl = document.getElementById('wwIcon');
-      var humEl = document.getElementById('wwHumidity');
-      var windEl = document.getElementById('wwWind');
-      var feelsEl = document.getElementById('wwFeels');
-      if (tempEl) tempEl.textContent = d.temp + '°C';
-      if (condEl) condEl.textContent = d.condition || '晴朗';
-      if (cityEl) cityEl.textContent = wellnessCity;
-      if (humEl) humEl.textContent = d.humidity + '%';
-      if (windEl) windEl.textContent = d.wind + 'km/h';
-      if (feelsEl) feelsEl.textContent = d.feels + '°C';
-
-      var icons = { '雨': '🌧️', '雪': '❄️', '云': '☁️', '阴': '☁️', '晴': '☀️', '雷': '⛈️' };
-      var icon = '🌤️';
-      for (var k in icons) {
-        if ((d.condition || '').indexOf(k) !== -1) { icon = icons[k]; break; }
-      }
-      if (iconEl) iconEl.textContent = icon;
-
-      var wtFood = document.getElementById('wtFood');
-      var wtDrink = document.getElementById('wtDrink');
-      var wtActivity = document.getElementById('wtActivity');
-      var wtSleep = document.getElementById('wtSleep');
-      var wtClothing = document.getElementById('wtClothing');
-      if (wtFood) wtFood.textContent = d.advice.food;
-      if (wtDrink) wtDrink.textContent = d.advice.drink;
-      if (wtActivity) wtActivity.textContent = d.advice.activity;
-      if (wtSleep) wtSleep.textContent = d.advice.sleep;
-      if (wtClothing) wtClothing.textContent = d.advice.clothing;
-
-      // 节气提示
-      var solar = getSolarTerm(new Date());
-      var solarTips = {
-        '立春': '立春阳气生发，宜多吃芽菜、韭菜，适当运动助阳气升发。',
-        '雨水': '雨水湿气渐重，宜健脾祛湿，可食薏米、山药、茯苓。',
-        '惊蛰': '惊蛰万物复苏，宜早睡早起，多吃清淡蔬菜，护肝养脾。',
-        '春分': '春分阴阳平衡，宜调和气血，多吃时令蔬菜，保持心情舒畅。',
-        '清明': '清明肝旺脾弱，宜清淡饮食，多食荠菜、菠菜，踏青放松心情。',
-        '谷雨': '谷雨湿气加重，宜健脾祛湿，可饮谷雨茶，少食生冷。',
-        '立夏': '立夏心火渐旺，宜养心，多吃苦瓜、莲子，避免情绪波动。',
-        '小满': '小满湿热交加，宜清热利湿，多食绿豆、冬瓜，注意防暑。',
-        '芒种': '芒种湿热最盛，宜清淡饮食，多吃瓜果，中午适当休息。',
-        '夏至': '夏至阳极阴生，宜养心安神，多食苦味食物，晚睡早起。',
-        '小暑': '小暑暑热渐盛，宜清热解暑，多食西瓜、绿豆汤，避免暴晒。',
-        '大暑': '大暑一年最热，宜补气养阴，多食银耳、百合，少动多静。',
-        '立秋': '立秋燥气渐生，宜滋阴润肺，多食梨、百合、银耳，少吃辛辣。',
-        '处暑': '处暑秋燥明显，宜润肺养胃，多食蜂蜜、芝麻，早睡早起。',
-        '白露': '白露昼夜温差大，宜保暖防燥，多食银耳、莲藕，不露脚踝。',
-        '秋分': '秋分阴阳平衡，宜养阴润燥，多食百合、山药，适量运动。',
-        '寒露': '寒露寒气加重，宜温阳御寒，多食羊肉、红枣，注意添衣。',
-        '霜降': '霜降寒气盛，宜进补御寒，多食牛肉、核桃，早睡晚起。',
-        '立冬': '立冬万物收藏，宜补肾养阳，多食黑芝麻、核桃，早睡晚起。',
-        '小雪': '小雪寒气渐深，宜温补脾胃，多食山药、红薯，注意保暖。',
-        '大雪': '大雪阴气最盛，宜大补元气，多食羊肉、人参，减少外出。',
-        '冬至': '冬至一阳初生，宜进补养阳，多食饺子、汤圆，早睡养精。',
-        '小寒': '小寒寒气逼人，宜温补驱寒，多食姜、红枣，注意头足保暖。',
-        '大寒': '大寒一年最冷，宜大补元气，多食羊肉、鸡汤，待春暖花开。'
-      };
-      var solarTipEl = document.getElementById('solarTermTip');
-      if (solarTipEl) solarTipEl.textContent = '当前节气：' + solar + '。' + (solarTips[solar] || '顺时养生，健康常伴。');
-    }
-
-    function renderWellnessView() {
-      if (!wellnessData) fetchWeather();
-      else renderWellnessData();
-    }
-
-    function renderHomeWellness() {
-      if (!wellnessData) fetchWeather();
-      else renderWellnessData();
-    }
 
     // ===== TCM Calendar View Functions (调理日历) =====
     // 数据全部来自《陈晓燕中医诊疗与养护方案》原文
@@ -4038,7 +3663,6 @@
       else if (view === 'media') { renderMediaTasks(); fetchHotSearch(); }
       else if (view === 'quote') renderQuoteView();
       else if (view === 'period') renderPeriodView();
-      else if (view === 'wellness') renderWellnessView();
       else if (view === 'tcm') { tcmViewDate = null; renderTcmView(); }
       else if (view === 'diary') renderDiaryView();
       else if (view === 'stock') initStockView();
@@ -4758,7 +4382,6 @@
       renderProgressRing();
       renderPeriod();
       renderSideWord();
-      renderHomeWellness();
       updateTcmSidebar();
     }
 
@@ -7231,7 +6854,6 @@
         updateFlashBadges();
         renderHome();
       });
-      detectUserLocation();
       // 4. 延迟上传本地数据
       setTimeout(function() {
         uploadMissingToServer();
