@@ -1460,104 +1460,85 @@
       border-left: 3px solid var(--accent);
     }
 
-    /* 每日清单 */
+    /* 每日清单（卡片原地展开配方） */
     .tcm-checklist {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-    }
-    .tcm-check-item {
-      background: #fef7f9;
-      border-radius: 12px;
-      padding: 0.8rem;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tcm-check-block {
+      background: #fef7f9;
       border: 1px solid #fce7f3;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .tcm-check-block.open { background: #fff; }
+    .tcm-check-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 0.8rem;
     }
     .tcm-check-icon {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
     }
     .tcm-check-label {
       font-size: 0.72rem;
       color: #9ca3af;
       font-weight: 500;
+      min-width: 4.2rem;
+      flex-shrink: 0;
     }
     .tcm-check-content {
+      flex: 1;
       font-size: 0.82rem;
       color: var(--text);
       font-weight: 600;
-      line-height: 1.4;
+      line-height: 1.45;
+      word-break: break-word;
     }
-    .tcm-check-tap { cursor: pointer; transition: transform 0.15s; }
-    .tcm-check-tap:active { transform: scale(0.98); }
     .tcm-check-hint {
       font-size: 0.66rem;
       color: var(--accent);
-      opacity: 0.85;
+      opacity: 0.9;
+      flex-shrink: 0;
     }
-
-    /* 配方/穴位详情弹层 */
-    body.tcm-sheet-open { overflow: hidden; }
-    .tcm-sheet-mask {
-      position: fixed;
-      top: 0; right: 0; bottom: 0; left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(31, 41, 55, 0.45);
+    .tcm-check-tap { cursor: pointer; }
+    .tcm-check-detail {
       display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 10001;
+      padding: 0 0.8rem 0.8rem;
     }
-    .tcm-sheet-mask.open { display: flex; }
-    .tcm-sheet {
-      width: 100%;
-      max-width: 560px;
-      max-height: 72vh;
-      background: #fff;
-      border-radius: 18px 18px 0 0;
-      padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-      overflow-y: auto;
-      animation: tcmSheetUp 0.22s ease-out;
-    }
-    @keyframes tcmSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .tcm-sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.7rem;
-    }
-    .tcm-sheet-head span { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
-    .tcm-sheet-close {
-      border: none;
-      background: #f3f4f6;
-      width: 26px; height: 26px;
-      border-radius: 50%;
-      color: #6b7280;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .tcm-sheet-card {
+    .tcm-check-block.open .tcm-check-detail { display: block; }
+
+    /* 展开后的配方/穴位内容 */
+    .tcm-detail-box {
       background: #fef7f9;
-      border: 1px solid #fce7f3;
-      border-radius: 12px;
-      padding: 0.7rem 0.8rem;
-      margin-bottom: 0.55rem;
+      border: 1px solid #fbe4ec;
+      border-radius: 10px;
+      padding: 0.6rem 0.7rem;
+      margin-bottom: 0.45rem;
     }
-    .tcm-sheet-name {
-      font-size: 0.85rem;
+    .tcm-detail-box:last-child { margin-bottom: 0; }
+    .tcm-detail-name {
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
     .tcm-detail-line {
       font-size: 0.78rem;
       color: #4b5563;
-      line-height: 1.65;
+      line-height: 1.7;
     }
     .tcm-detail-line span { color: #9ca3af; }
+    .tcm-check-note {
+      font-size: 0.72rem;
+      color: #9a6b7a;
+      line-height: 1.6;
+      margin-top: 0.5rem;
+    }
     .tcm-focus-tag {
       display: inline-block;
       font-size: 0.62rem;
@@ -1790,40 +1771,16 @@
 
     /* 移动端适配 */
     @media (max-width: 768px) {
-      .tcm-checklist {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-      }
-      .tcm-sheet {
-        max-height: 78vh;
-        border-radius: 16px 16px 0 0;
-        padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom));
-        -webkit-overflow-scrolling: touch;
-      }
-      .tcm-sheet-head span { font-size: 0.9rem; }
-      .tcm-sheet-card { padding: 0.6rem 0.7rem; margin-bottom: 0.5rem; }
-      .tcm-sheet-name { font-size: 0.82rem; }
-      .tcm-detail-line { font-size: 0.76rem; line-height: 1.6; }
+      .tcm-check-label { min-width: 3.6rem; }
       .tcm-check-content { font-size: 0.78rem; }
-      .tcm-check-item {
-        flex-direction: row;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.6rem 0.75rem;
-      }
-      .tcm-check-icon { font-size: 1.1rem; }
-      .tcm-check-label { min-width: 4rem; }
-      .tcm-check-content { flex: 1; }
-      .tcm-check-hint { flex-shrink: 0; }
+      .tcm-check-hint { font-size: 0.62rem; }
+      .tcm-detail-line { font-size: 0.76rem; line-height: 1.65; }
+      .tcm-detail-name { font-size: 0.82rem; }
     }
     @media (max-width: 380px) {
-      .tcm-checklist {
-        grid-template-columns: 1fr;
-      }
       .tcm-diet-grid {
         grid-template-columns: 1fr;
       }
-      .tcm-sheet { max-height: 82vh; }
     }
   </style>
 </head>
@@ -2337,7 +2294,7 @@
     <div class="view" id="viewTcm">
       <div class="tcm-view-header">
         <h2>🌿 中医调理日历</h2>
-        <p class="tcm-subtitle">依据陈晓燕医生方案 · 按周期自动提醒 <span style="color:#d1d5db">v12.22-4</span></p>
+        <p class="tcm-subtitle">依据陈晓燕医生方案 · 按周期自动提醒 <span style="color:#d1d5db">v12.22-5</span></p>
       </div>
 
       <!-- 医生诊断 -->
@@ -2379,28 +2336,39 @@
         </div>
 
         <div class="tcm-checklist">
-          <div class="tcm-check-item tcm-check-tap" onclick="tcmShowTea()">
-            <span class="tcm-check-icon">🍵</span>
-            <span class="tcm-check-label">今日茶饮</span>
-            <span class="tcm-check-content" id="tcmTea">—</span>
-            <span class="tcm-check-hint">点开看配方 ›</span>
+          <div class="tcm-check-block" id="tcmBlockTea">
+            <div class="tcm-check-item tcm-check-tap" onclick="tcmToggleDetail('tea')">
+              <span class="tcm-check-icon">🍵</span>
+              <span class="tcm-check-label">今日茶饮</span>
+              <span class="tcm-check-content" id="tcmTea">—</span>
+              <span class="tcm-check-hint" id="tcmHintTea">展开配方 ▾</span>
+            </div>
+            <div class="tcm-check-detail" id="tcmDetailTea"></div>
           </div>
-          <div class="tcm-check-item tcm-check-tap" onclick="tcmShowFood()">
-            <span class="tcm-check-icon">🍲</span>
-            <span class="tcm-check-label">今日药膳</span>
-            <span class="tcm-check-content" id="tcmFood">—</span>
-            <span class="tcm-check-hint">点开看配方 ›</span>
+          <div class="tcm-check-block" id="tcmBlockFood">
+            <div class="tcm-check-item tcm-check-tap" onclick="tcmToggleDetail('food')">
+              <span class="tcm-check-icon">🍲</span>
+              <span class="tcm-check-label">今日药膳</span>
+              <span class="tcm-check-content" id="tcmFood">—</span>
+              <span class="tcm-check-hint" id="tcmHintFood">展开配方 ▾</span>
+            </div>
+            <div class="tcm-check-detail" id="tcmDetailFood"></div>
           </div>
-          <div class="tcm-check-item">
-            <span class="tcm-check-icon">🏃</span>
-            <span class="tcm-check-label">今日运动</span>
-            <span class="tcm-check-content" id="tcmExercise">—</span>
+          <div class="tcm-check-block">
+            <div class="tcm-check-item">
+              <span class="tcm-check-icon">🏃</span>
+              <span class="tcm-check-label">今日运动</span>
+              <span class="tcm-check-content" id="tcmExercise">—</span>
+            </div>
           </div>
-          <div class="tcm-check-item tcm-check-tap" onclick="tcmShowAcupoints()">
-            <span class="tcm-check-icon">📍</span>
-            <span class="tcm-check-label">今日穴位</span>
-            <span class="tcm-check-content" id="tcmAcupointToday">—</span>
-            <span class="tcm-check-hint">点开看位置和用法 ›</span>
+          <div class="tcm-check-block" id="tcmBlockAp">
+            <div class="tcm-check-item tcm-check-tap" onclick="tcmToggleDetail('ap')">
+              <span class="tcm-check-icon">📍</span>
+              <span class="tcm-check-label">今日穴位</span>
+              <span class="tcm-check-content" id="tcmAcupointToday">—</span>
+              <span class="tcm-check-hint" id="tcmHintAp">展开位置 ▾</span>
+            </div>
+            <div class="tcm-check-detail" id="tcmDetailAp"></div>
           </div>
         </div>
       </div>
@@ -2795,11 +2763,10 @@
 
       setText('tcmExercise', ctx.isPeriod ? '散步、轻柔拉伸' : '快走或慢跑 20–30 分钟');
 
-      var apToday = ctx.isPeriod
-        ? ['气海', '足三里', '三阴交', '地机', '太溪', '涌泉']
-        : ['关元', '气海', '足三里', '三阴交', '太溪', '涌泉', '八髎'];
-      var apFocus = [apToday[ctx.cycleDay % apToday.length], apToday[(ctx.cycleDay + 3) % apToday.length]];
+      var apToday = tcmApList(ctx);
+      var apFocus = tcmApFocus(ctx);
       setText('tcmAcupointToday', apFocus.join(' · '));
+      tcmFillDetails(ctx);
 
       // 接下来 7 天排期
       var planBox = document.getElementById('tcmPlanList');
@@ -2929,82 +2896,77 @@
       showToast('已回到今天');
     }
 
-    function tcmCurrentCtx() {
-      var d = tcmViewDate ? new Date(tcmViewDate) : new Date();
-      d.setHours(0, 0, 0, 0);
-      return getTcmContext(d);
-    }
-
     function tcmFindByName(arr, name) {
       for (var i = 0; i < arr.length; i++) if (arr[i].name === name) return arr[i];
       return null;
     }
 
-    function tcmOpenSheet(title, html) {
-      var m = document.getElementById('tcmSheetMask');
-      var t = document.getElementById('tcmSheetTitle');
-      var b = document.getElementById('tcmSheetBody');
-      if (!m) return;
-      if (t) t.textContent = title;
-      if (b) b.innerHTML = html;
-      m.classList.add('open');
-      document.body.classList.add('tcm-sheet-open');
+    function tcmToggleDetail(kind) {
+      var blockMap = { tea: 'tcmBlockTea', food: 'tcmBlockFood', ap: 'tcmBlockAp' };
+      var hintMap = { tea: 'tcmHintTea', food: 'tcmHintFood', ap: 'tcmHintAp' };
+      var texts = {
+        tea: ['展开配方 ▾', '收起配方 ▴'],
+        food: ['展开配方 ▾', '收起配方 ▴'],
+        ap: ['展开位置 ▾', '收起位置 ▴']
+      };
+      var block = document.getElementById(blockMap[kind]);
+      if (!block) return;
+      var open = block.classList.toggle('open');
+      var hint = document.getElementById(hintMap[kind]);
+      if (hint) hint.textContent = open ? texts[kind][1] : texts[kind][0];
     }
 
-    function tcmCloseSheet() {
-      var m = document.getElementById('tcmSheetMask');
-      if (m) m.classList.remove('open');
-      document.body.classList.remove('tcm-sheet-open');
-    }
+    function tcmFillDetails(ctx) {
+      var plan = getTcmDayPlan(ctx);
 
-    function tcmShowTea() {
-      var plan = getTcmDayPlan(tcmCurrentCtx());
-      var h = '';
+      var teaH = '';
       plan.teas.forEach(function(t) {
         var f = tcmFindByName(TCM_TEAS, t.name) || {};
-        h += '<div class="tcm-sheet-card"><div class="tcm-sheet-name">' + t.name + '</div>';
-        h += '<div class="tcm-detail-line"><span>配方：</span>' + (f.recipe || '—') + '</div>';
-        h += '<div class="tcm-detail-line"><span>什么时候喝：</span>' + (f.when || t.time) + '</div>';
-        h += '</div>';
+        teaH += '<div class="tcm-detail-box"><div class="tcm-detail-name">' + t.name + '</div>';
+        teaH += '<div class="tcm-detail-line"><span>配方：</span>' + (f.recipe || '—') + '</div>';
+        teaH += '<div class="tcm-detail-line"><span>什么时候喝：</span>' + (f.when || t.time) + '</div></div>';
       });
-      if (!h) h = '<div class="tcm-sheet-card"><div class="tcm-detail-line">今天没有安排代茶饮，肚子胀或大便稀时喝陈皮姜枣饮。</div></div>';
-      h += '<div class="tcm-warn">口干、咽痛、长痘时停喝；下午以后少放姜。</div>';
-      tcmOpenSheet('今日茶饮 · 配方', h);
-    }
+      if (!teaH) teaH = '<div class="tcm-detail-box"><div class="tcm-detail-line">今天没有安排代茶饮，肚子胀或大便稀时喝陈皮姜枣饮。</div></div>';
+      teaH += '<div class="tcm-check-note">口干、咽痛、长痘时停喝；下午以后少放姜。</div>';
+      var teaBox = document.getElementById('tcmDetailTea');
+      if (teaBox) teaBox.innerHTML = teaH;
 
-    function tcmShowFood() {
-      var plan = getTcmDayPlan(tcmCurrentCtx());
-      var h = '';
+      var foodH = '';
       plan.dishes.forEach(function(d) {
         var f = tcmFindByName(TCM_DISHES, d.name) || {};
-        h += '<div class="tcm-sheet-card"><div class="tcm-sheet-name">' + d.name + '</div>';
-        h += '<div class="tcm-detail-line"><span>配方：</span>' + (f.recipe || '—') + '</div>';
-        h += '<div class="tcm-detail-line"><span>什么时候吃：</span>' + (f.when || d.note || '—') + '</div>';
-        if (f.note) h += '<div class="tcm-detail-line"><span>说明：</span>' + f.note + '</div>';
-        h += '</div>';
+        foodH += '<div class="tcm-detail-box"><div class="tcm-detail-name">' + d.name + '</div>';
+        foodH += '<div class="tcm-detail-line"><span>配方：</span>' + (f.recipe || '—') + '</div>';
+        foodH += '<div class="tcm-detail-line"><span>什么时候吃：</span>' + (f.when || d.note || '—') + '</div>';
+        if (f.note) foodH += '<div class="tcm-detail-line"><span>说明：</span>' + f.note + '</div>';
+        foodH += '</div>';
       });
-      if (!h) h = '<div class="tcm-sheet-card"><div class="tcm-detail-line">今天药膳轮空，按每周频次安排即可。</div></div>';
-      tcmOpenSheet('今日药膳 · 配方', h);
+      if (!foodH) foodH = '<div class="tcm-detail-box"><div class="tcm-detail-line">今天药膳轮空，按每周频次安排即可。</div></div>';
+      var foodBox = document.getElementById('tcmDetailFood');
+      if (foodBox) foodBox.innerHTML = foodH;
+
+      var apH = '';
+      tcmApList(ctx).forEach(function(n) {
+        var a = tcmFindByName(TCM_ACUPOINTS, n) || {};
+        var isFocus = tcmApFocus(ctx).indexOf(n) > -1;
+        apH += '<div class="tcm-detail-box"><div class="tcm-detail-name">' + n +
+          (isFocus ? '<span class="tcm-focus-tag">今日重点</span>' : '') + '</div>';
+        apH += '<div class="tcm-detail-line"><span>位置：</span>' + (a.pos || '—') + '</div>';
+        apH += '<div class="tcm-detail-line"><span>用法：</span>' + (a.use || '—') + '</div></div>';
+      });
+      apH += '<div class="tcm-check-note">不用全部做完，每天按揉 2–3 个即可；经期停灸关元、八髎，改用热水袋热敷。</div>';
+      var apBox = document.getElementById('tcmDetailAp');
+      if (apBox) apBox.innerHTML = apH;
     }
 
-    function tcmShowAcupoints() {
-      var ctx = tcmCurrentCtx();
-      var list = ctx.isPeriod
+    function tcmApList(ctx) {
+      return ctx.isPeriod
         ? ['气海', '足三里', '三阴交', '地机', '太溪', '涌泉']
         : ['关元', '气海', '足三里', '三阴交', '太溪', '涌泉', '八髎'];
-      var focus = [list[ctx.cycleDay % list.length], list[(ctx.cycleDay + 3) % list.length]];
-      var h = '';
-      list.forEach(function(n) {
-        var a = tcmFindByName(TCM_ACUPOINTS, n) || {};
-        var isFocus = focus.indexOf(n) > -1;
-        h += '<div class="tcm-sheet-card"><div class="tcm-sheet-name">' + n +
-          (isFocus ? '<span class="tcm-focus-tag">今日重点</span>' : '') + '</div>';
-        h += '<div class="tcm-detail-line"><span>位置：</span>' + (a.pos || '—') + '</div>';
-        h += '<div class="tcm-detail-line"><span>用法：</span>' + (a.use || '—') + '</div>';
-        h += '</div>';
-      });
-      h += '<div class="tcm-warn">不用全部做完，每天按揉 2–3 个即可；经期停灸关元、八髎，改用热水袋热敷。</div>';
-      tcmOpenSheet('今日穴位 · 位置和用法', h);
+    }
+
+    function tcmApFocus(ctx) {
+      var list = tcmApList(ctx);
+      return [list[ctx.cycleDay % list.length], list[(ctx.cycleDay + 3) % list.length]];
     }
 
     // 更新首页侧边栏卡片
@@ -7141,17 +7103,6 @@
       </div>
       <div id="dictResult" class="dict-result" style="padding:0.8rem"></div>
       <div class="dict-history" id="dictHistory" style="padding:0 0.8rem 0.8rem"></div>
-    </div>
-  </div>
-
-  <!-- 调理日历 配方/穴位详情弹层（挂在 body 下，避免被 .view 的动画改变定位基准） -->
-  <div class="tcm-sheet-mask" id="tcmSheetMask" onclick="tcmCloseSheet()">
-    <div class="tcm-sheet" onclick="event.stopPropagation()">
-      <div class="tcm-sheet-head">
-        <span id="tcmSheetTitle">详情</span>
-        <button class="tcm-sheet-close" onclick="tcmCloseSheet()">✕</button>
-      </div>
-      <div id="tcmSheetBody"></div>
     </div>
   </div>
 </body>
