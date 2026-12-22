@@ -1671,6 +1671,21 @@
       color: #9ca3af;
       margin-top: 2px;
     }
+    .tcm-today-wrap {
+      text-align: center;
+      margin: -0.35rem 0 0.8rem;
+    }
+    .tcm-today-btn {
+      border: 1px solid var(--accent);
+      background: #fff;
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.24rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .tcm-today-btn:active { background: var(--accent-soft); }
 
     /* 泡脚提示 */
     .tcm-foot-bath {
@@ -2242,6 +2257,9 @@
         </div>
         <button class="tcm-date-btn" onclick="tcmNextDay()">›</button>
       </div>
+      <div class="tcm-today-wrap" id="tcmTodayWrap" style="display:none">
+        <button class="tcm-today-btn" onclick="tcmGoToday()">↺ 回到今天</button>
+      </div>
 
       <!-- 今日阶段 -->
       <div class="tcm-phase-card">
@@ -2281,6 +2299,12 @@
             <span class="tcm-check-content" id="tcmAcupointToday">—</span>
           </div>
         </div>
+      </div>
+
+      <!-- 接下来 7 天排期 -->
+      <div class="tcm-detail-section">
+        <h3><span class="tcm-dot"></span>接下来 7 天怎么喝怎么吃</h3>
+        <div id="tcmPlanList"></div>
       </div>
 
       <!-- 代茶饮 -->
@@ -2576,6 +2600,37 @@
       };
     }
 
+    // 按周期天数排出每天的茶饮/药膳（时间与频次全部依据文档原文）
+    function getTcmDayPlan(ctx) {
+      var c = ctx.cycleDay, C = ctx.cycle, P = ctx.periodDays;
+      var preStart = C - 6;   // 经前 1 周：第 C-6 ~ C 天
+      var plan = { teas: [], dishes: [] };
+
+      if (c <= P) {
+        plan.teas.push({ name: '陈皮姜枣饮', time: '胀、便稀时喝' });
+      } else if (c >= preStart) {
+        plan.teas.push({ name: '姜枣桂圆茶', time: '上午喝' });
+        if ((c - preStart) % 2 === 1) plan.teas.push({ name: '黑豆桂圆饮', time: '养血，与姜枣茶交替' });
+      } else {
+        plan.teas.push({ name: '黑豆桂圆饮', time: '月经干净后养血' });
+        if ((c - P) % 2 === 1) plan.teas.push({ name: '陈皮姜枣饮', time: '胀、便稀时喝' });
+      }
+
+      // 山药芡实莲子粥：每周 3 次
+      if (c % 7 === 1 || c % 7 === 3 || c % 7 === 5) {
+        plan.dishes.push({ name: '山药芡实莲子粥', note: '每周 3 次' });
+      }
+      // 当归生姜羊肉汤：经净后到经前，每周 1 次
+      if (c > P && c >= P + 6 && (c - P - 6) % 7 === 0) {
+        plan.dishes.push({ name: '当归生姜羊肉汤', note: '经净后到经前，每周 1 次' });
+      }
+      // 艾叶生姜煮蛋：经前 1 周，隔日 1 次
+      if (c >= preStart && (c - preStart) % 2 === 0) {
+        plan.dishes.push({ name: '艾叶生姜煮蛋', note: '经前 1 周，隔日 1 次' });
+      }
+      return plan;
+    }
+
     function tcmItemHtml(name, tag, tagOn, rows) {
       var h = '<div class="tcm-item' + (tagOn ? ' today' : '') + '">';
       h += '<div class="tcm-item-head"><span class="tcm-item-name">' + name + '</span>';
@@ -2613,6 +2668,11 @@
       }
       if (dateSubEl) dateSubEl.textContent = '周期第 ' + ctx.cycleDay + ' 天 · ' + ctx.phaseName;
 
+      var todayWrap = document.getElementById('tcmTodayWrap');
+      if (todayWrap) {
+        todayWrap.style.display = (Math.round((viewDate - today) / 86400000) === 0) ? 'none' : 'block';
+      }
+
       // 阶段卡
       var setText = function(id, txt) {
         var el = document.getElementById(id);
@@ -2624,18 +2684,10 @@
       setText('tcmCycleBadge', '周期第 ' + ctx.cycleDay + ' 天');
       setText('tcmPhaseDesc', ctx.phaseDesc);
 
-      // 今日该喝 / 该吃
-      var teaToday = [];
-      if (ctx.isPre) teaToday.push('姜枣桂圆茶（上午喝）');
-      if (!ctx.isPeriod) teaToday.push('黑豆桂圆饮（月经干净后）');
-      teaToday.push('陈皮姜枣饮（胀、便稀时）');
-      setText('tcmTea', teaToday.join(' + '));
-
-      var dishToday = [];
-      if (!ctx.isPeriod) dishToday.push('羊肉汤');
-      dishToday.push('山药芡实粥');
-      if (ctx.isPre) dishToday.push('艾叶煮蛋');
-      setText('tcmFood', dishToday.join(' + '));
+      // 今日该喝 / 该吃（按周期天数排期）
+      var plan = getTcmDayPlan(ctx);
+      setText('tcmTea', plan.teas.map(function(t) { return t.name + '（' + t.time + '）'; }).join(' + ') || '今天不安排');
+      setText('tcmFood', plan.dishes.map(function(d) { return d.name; }).join(' + ') || '今天轮空，按频次下次再吃');
 
       setText('tcmExercise', ctx.isPeriod ? '散步、轻柔拉伸' : '快走或慢跑 20–30 分钟');
 
@@ -2644,16 +2696,31 @@
         : ['关元', '气海', '足三里', '三阴交', '太溪', '涌泉', '八髎'];
       setText('tcmAcupointToday', apToday.join(' · '));
 
+      // 接下来 7 天排期
+      var planBox = document.getElementById('tcmPlanList');
+      if (planBox) {
+        var planHtml = '';
+        for (var i = 0; i < 7; i++) {
+          var pd = new Date(viewDate);
+          pd.setDate(pd.getDate() + i);
+          var pctx = getTcmContext(pd);
+          var pplan = getTcmDayPlan(pctx);
+          var label = i === 0 ? '今天' : (i === 1 ? '明天' : (pd.getMonth() + 1) + '/' + pd.getDate());
+          var teaTxt = pplan.teas.map(function(t) { return t.name + '（' + t.time + '）'; }).join('、');
+          var dishTxt = pplan.dishes.map(function(d) { return d.name; }).join('、') || '—';
+          planHtml += tcmItemHtml(label, '第 ' + pctx.cycleDay + ' 天 · ' + pctx.phaseName, i === 0,
+            [['茶饮', teaTxt], ['药膳', dishTxt]]);
+        }
+        planBox.innerHTML = planHtml;
+      }
+
       // 代茶饮列表
       var teaBox = document.getElementById('tcmTeaList');
       if (teaBox) {
         var teaHtml = '';
         TCM_TEAS.forEach(function(t) {
-          var on = false, tag = '';
-          if (t.key === 'jzgy') { on = ctx.isPre; tag = on ? '今天该喝 · 上午喝' : '经前 1 周起 · 上午喝'; }
-          else if (t.key === 'hdgy') { on = !ctx.isPeriod; tag = on ? '今天该喝 · 月经干净后' : '月经干净后再喝'; }
-          else { tag = '胀、便稀时喝'; }
-          teaHtml += tcmItemHtml(t.name, tag, on, [['做法', t.recipe], ['什么时候喝', t.when]]);
+          var on = plan.teas.some(function(x) { return x.name === t.name; });
+          teaHtml += tcmItemHtml(t.name, on ? '今天该喝' : '今天不喝', on, [['做法', t.recipe], ['什么时候喝', t.when]]);
         });
         teaBox.innerHTML = teaHtml;
       }
@@ -2663,11 +2730,8 @@
       if (dishBox) {
         var dishHtml = '';
         TCM_DISHES.forEach(function(t) {
-          var on = false, tag = '';
-          if (t.key === 'dgsy') { on = !ctx.isPeriod; tag = on ? '今天可喝 · 每周 1 次' : '经净后到经前 · 每周 1 次'; }
-          else if (t.key === 'syqz') { on = true; tag = '每周 3 次'; }
-          else { on = ctx.isPre; tag = on ? '今天该吃 · 隔日 1 次' : '经前 1 周 · 隔日 1 次'; }
-          dishHtml += tcmItemHtml(t.name, tag, on, [['做法', t.recipe], ['什么时候吃', t.when], ['说明', t.note]]);
+          var on = plan.dishes.some(function(x) { return x.name === t.name; });
+          dishHtml += tcmItemHtml(t.name, on ? '今天该吃' : '今天不吃', on, [['做法', t.recipe], ['什么时候吃', t.when], ['说明', t.note]]);
         });
         dishBox.innerHTML = dishHtml;
       }
@@ -2752,6 +2816,12 @@
       tcmViewDate = tcmViewDate ? new Date(tcmViewDate) : new Date();
       tcmViewDate.setDate(tcmViewDate.getDate() + 1);
       renderTcmView();
+    }
+
+    function tcmGoToday() {
+      tcmViewDate = null;
+      renderTcmView();
+      showToast('已回到今天');
     }
 
     // 更新首页侧边栏卡片
